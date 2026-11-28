@@ -1,4 +1,4 @@
-# TalkPupils — website v45
+# TalkPupils — website v46
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v46: Zeen's Cloze Words gains a 36th unit with the 5 leftover highlighted words from the cloze round — fate, smashing, occupation, evident, siren — with meanings taken from their passages (the Dodo, the Tortoise and the Eagle, the Fire Station), since they had no workbook notes. Units 1–35 are unchanged; Zeen's Cloze Words is now 249 words.
 
 v45: Zeen's Cloze Words is split into 35 small units of 5–8 words each (was one unit of 244) — the Words tab dropdown now lists "Zeen's Cloze Words 1" … "Zeen's Cloze Words 35" in the same order, so the kid studies a few words at a time. Study, quiz and Listen & Spell all follow the smaller units; meanings and mastery are unchanged.
 
