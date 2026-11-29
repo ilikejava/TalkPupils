@@ -470,7 +470,7 @@ const state = {
   vocab: [],        // {word, unit, unitName, category, meaning}
   customVocab: [],  // [{id, word, meaning, unit, category, createdAt}]
   grammar: {},      // passage id -> {highlights: [{text, type, note}]}
-  cloze: [],        // cloze exercises [{id, exercise, title, level, words[12], answers[10], text with [[n]]}]
+  cloze: [],        // cloze exercises [{id, exercise, title, level, words[12], answers[10], text with [[n]]}] — typein (Ex 61-70, v48) has type:"typein" + accepted[10] instead of words
   clozeCurrent: null,
   mastery: { words: {}, passages: {}, oral: {} },  // per-word / per-passage / per-topic spaced-repetition records
   passages: [],     // unified list {id, num, group, title, text}
@@ -4064,7 +4064,7 @@ function renderCloze(ex) {
   state.clozeCurrent = ex;
   $("clozeCard").classList.remove("hidden");
   $("clozeTitle").textContent = "Exercise " + ex.exercise + " — " + ex.title;
-  $("clozeMeta").textContent = ex.level + " · 10 blanks · each word can be used only once";
+  $("clozeMeta").textContent = ex.level + " · 10 blanks · " + (ex.type === "typein" ? "type the word in" : "each word can be used only once");
   // Split the text on [[n]] tokens; odd parts are blank numbers.
   const parts = ex.text.split(/\[\[(\d+)\]\]/g);
   const host = $("clozeText");
@@ -4072,6 +4072,18 @@ function renderCloze(ex) {
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 0) {
       if (parts[i]) host.appendChild(document.createTextNode(parts[i]));
+    } else if (ex.type === "typein") {
+      // Comprehension cloze (Ex 61-70, v48): no word bank, type the word in.
+      const n = +parts[i];
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "cloze-blank";
+      inp.dataset.blank = n;
+      inp.placeholder = "— " + n + " —";
+      inp.autocomplete = "off";
+      inp.autocapitalize = "off";
+      inp.spellcheck = false;
+      host.appendChild(inp);
     } else {
       const n = +parts[i];
       const sel = document.createElement("select");
@@ -4098,21 +4110,30 @@ function renderCloze(ex) {
 function checkCloze() {
   const ex = state.clozeCurrent;
   if (!ex) return;
-  const sels = Array.from(document.querySelectorAll("#clozeText select.cloze-blank"));
+  const blanks = Array.from(document.querySelectorAll("#clozeText .cloze-blank"));
   let correct = 0;
-  for (const sel of sels) {
-    const n = +sel.dataset.blank;
+  for (const el of blanks) {
+    const n = +el.dataset.blank;
     const want = ex.answers[n - 1];
-    const ok = sel.value === want;
+    let ok;
+    if (el.tagName === "INPUT") {
+      // Type-in (Ex 61-70, v48): case-insensitive, ignore surrounding spaces,
+      // and accept the listed alternatives for that blank.
+      const got = el.value.trim().toLowerCase();
+      const accepted = ((ex.accepted && ex.accepted[n - 1]) || []).map((a) => a.toLowerCase());
+      ok = got !== "" && (got === want.toLowerCase() || accepted.indexOf(got) !== -1);
+    } else {
+      ok = el.value === want;
+    }
     if (ok) correct++;
-    sel.classList.toggle("right", ok);
-    sel.classList.toggle("wrong", !ok);
-    sel.disabled = true;
+    el.classList.toggle("right", ok);
+    el.classList.toggle("wrong", !ok);
+    el.disabled = true;
     if (!ok) {
       const tag = document.createElement("span");
       tag.className = "cloze-fix";
       tag.textContent = " → " + want;
-      sel.insertAdjacentElement("afterend", tag);
+      el.insertAdjacentElement("afterend", tag);
     }
   }
   $("clozeResult").innerHTML = "<b>" + correct + " / 10 correct.</b> " +

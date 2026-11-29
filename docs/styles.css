@@ -396,6 +396,7 @@ audio.answer-audio { width: 100%; margin: 6px 0; }
 /* Cloze tab */
 .cloze-text { line-height: 2.4; font-size: 17px; white-space: pre-wrap; }
 .cloze-blank { font-size: 16px; padding: 4px 6px; margin: 0 2px; border: 2px solid #94a3b8; border-radius: 6px; background: #fff; max-width: 190px; }
+input.cloze-blank { width: 140px; }
 .cloze-blank.right { border-color: #22c55e; background: #f0fdf4; }
 .cloze-blank.wrong { border-color: #ef4444; background: #fef2f2; }
 .cloze-fix { color: #16a34a; font-weight: 700; }

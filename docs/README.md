@@ -1,4 +1,4 @@
-# TalkPupils — website v47
+# TalkPupils — website v48
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v48: the comprehension cloze Exercises 61–70 join the Cloze tab as a new type-in kind — no word bank, the pupil types the word in; Check compares case-insensitively and ignores surrounding spaces, and turns each box green or red. Each blank has an accepted list, so the pupil's own answer counts even where it differs from the key (e.g. Ex 61 blank 10 takes "reason" and "idea"; Ex 63 blank 5 takes "lit" and "light"; Ex 70 blank 9 takes "found", "belief" and "discovered"). Pure misspellings are not accepted ("eariler", "immdate", "scatch" still score wrong and show the right word). The 10 passages are also built-ins 27–36 for Read Aloud and Typing (Chinese New Year, Night Noises, Halloween, The Truck Driver, Snowball's Puppies, Moody Alex, A Fire in the Cave, The Trapdoor Spider, Art and the Senses, Surtsey). The Cloze tab now has 30 exercises. Three blanks the pupil left empty (Ex 68 blank 3 "open", Ex 69 blank 1 "Working" and blank 8 "ready") use the key deduced from grammar. Harness 338/338 (~/workspace/work/test-v48.mjs).
 
 v47: "Zeen's Cloze Words" is renamed "P4 Cloze Words" (units 1–36) — other pupils will use this part later, so no pupil's name shows in the unit names. The Cloze tab intro now says "P4 Conquer English Cloze Workbook 4". Words, meanings, units and mastery are unchanged.
 
