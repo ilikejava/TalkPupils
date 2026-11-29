@@ -1,4 +1,4 @@
-# TalkPupils — website v48
+# TalkPupils — website v49
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v49: the remaining comprehension cloze Exercises 45–60 join the Cloze tab as type-in exercises, same kind as v48's 61–70 — the pupil types the word in, Check is case-insensitive, and each blank has an accepted list (the pupil's own answer where it differs from the key, plus true synonyms; pure misspellings still fail). The 16 passages are also built-ins 37–52 for Read Aloud and Typing (The Thirsty Crow, The Two Travellers, Bananas in Malaysia, The Forest Fire, The Kind Landowner, The Donkey and the Grasshoppers, The Coal Mine, The Black Death, Tornadoes and Waterspouts, Eye Injuries, Meteors, The Fire at the Flats, An Astronaut in Space, The Girl in the Lift, Wild Boars in Singapore, The Water Cycle). The Cloze tab now has 46 exercises (1–22 except 6–7, plus 45–70); Exercises 6 and 7 are still missing. Pupil answers corrected by grammar and tense include Ex 51 blanks 6/7/10 (impact, rushed, recovered), Ex 52 blank 8 (showed), Ex 53 blanks 2/3 (capable, These), Ex 54 blanks 2/4/6/7/8/9 (treated, result, symptoms, vision, down, handling), Ex 55 blanks 1/2/3/4/5/9 (real, off, into, across, flashes, actually), Ex 59 blank 7 (avoid, not prevent) and Ex 60 blanks 2/8 (disappear, forms). Harness 468/468 (~/workspace/work/test-v49.mjs).
 
 v48: the comprehension cloze Exercises 61–70 join the Cloze tab as a new type-in kind — no word bank, the pupil types the word in; Check compares case-insensitively and ignores surrounding spaces, and turns each box green or red. Each blank has an accepted list, so the pupil's own answer counts even where it differs from the key (e.g. Ex 61 blank 10 takes "reason" and "idea"; Ex 63 blank 5 takes "lit" and "light"; Ex 70 blank 9 takes "found", "belief" and "discovered"). Pure misspellings are not accepted ("eariler", "immdate", "scatch" still score wrong and show the right word). The 10 passages are also built-ins 27–36 for Read Aloud and Typing (Chinese New Year, Night Noises, Halloween, The Truck Driver, Snowball's Puppies, Moody Alex, A Fire in the Cave, The Trapdoor Spider, Art and the Senses, Surtsey). The Cloze tab now has 30 exercises. Three blanks the pupil left empty (Ex 68 blank 3 "open", Ex 69 blank 1 "Working" and blank 8 "ready") use the key deduced from grammar. Harness 338/338 (~/workspace/work/test-v48.mjs).
 
