@@ -662,7 +662,7 @@
  {
   "id": "cloze-45",
   "exercise": 45,
-  "title": "The Thirsty Crow",
+  "title": "The Crow and the Pitcher",
   "level": "Basic",
   "type": "typein",
   "answers": [
@@ -684,18 +684,12 @@
    [],
    [],
    [],
-   [
-    "reluctant"
-   ],
    [],
    [],
-   [
-    "hit"
-   ],
    [],
-   [
-    "satisfy"
-   ]
+   [],
+   [],
+   []
   ],
   "text": "A tired and dehydrated crow was flying in search of water when he decided to take a rest. It perched on a tree and was [[1]] to death with thirst when he suddenly saw a water pitcher below him. Relieved, he [[2]] swiftly down to get a drink.\n\nHowever, there was just a little water in the pitcher. Try as he [[3]], he was [[4]] to reach the water in the pitcher. He stooped and strained his neck, [[5]] to give up as he was so close to drinking the water. Exasperated, he even tried to [[6]] the pitcher, hoping to spill the water, but it was too heavy and did not budge. He stood there beside the pitcher of water, feeling totally at a [[7]] as to what to do.\n\nLooking around, he saw some pebbles. A thought [[8]] him. Picking up a pebble, he dropped it into the pitcher. Patiently, he added a pebble one at a time into the pitcher. Soon, the water rose high [[9]] and he could reach it. At last, the crow was able to [[10]] his thirst."
  },
@@ -721,31 +715,21 @@
    [
     "trip"
    ],
-   [
-    "wandered"
-   ],
+   [],
    [],
    [
     "friend"
    ],
-   [
-    "Following"
-   ],
-   [
-    "expanse"
-   ],
    [],
-   [
-    "farther"
-   ],
+   [],
+   [],
+   [],
    [
     "cluster"
    ],
-   [
-    "satisfy"
-   ]
+   []
   ],
-  "text": "There were once two travellers who were best friends. One of them was fit and strong while the other was lethargic and weak. They were making a dangerous [[1]] across the continent and had to pass through two forests. Thieves and robbers hid in the first forest while wild tigers and leopards [[2]] freely in the second forest.\n\nThe strong man fought [[3]] the robbers and the wild animals bravely while his travelling [[4]] waited at a safe distance. [[5]] these two episodes, the travellers walked on to pass through a long [[6]] of desert. When they were halfway across it, the weaker man who could not take it anymore [[7]] down on the sand and moaned loudly, \"My friend, thank you for protecting me but I can go no [[8]]. Just leave me here to die!\"\n\nHis friend scanned the horizon and gave a gasp of relief. He pointed towards a [[9]] of trees in the distance and said excitedly, \"We must be nearing the end of the desert. There are some trees just ahead of us. Perhaps they are coconut trees, in which case we can [[10]] our thirst.\" Encouraged by these words, the man picked himself up to continue on the journey."
+  "text": "There were once two travellers who were best friends. One of them was fit and strong while the other was lethargic and weak. They were making a dangerous [[1]] across the continent and had to pass through two forests. Thieves and robbers hid in the first forest while wild tigers and leopards [[2]] freely in the second forest.\n\nThe strong man fought [[3]] the robbers and the wild animals bravely while his travelling [[4]] waited at a safe distance.\n\n[[5]] these two episodes, the travellers walked on to pass through a long [[6]] of desert. When they were halfway across it, the weaker man who could not take it anymore [[7]] down on the sand and moaned loudly, \"My friend, thank you for protecting me but I can go no [[8]]. Just leave me here to die!\"\n\nHis friend scanned the horizon and gave a gasp of relief. He pointed towards a [[9]] of trees in the distance and said excitedly, \"We must be nearing the end of the desert. There are some trees just ahead of us. Perhaps they are coconut trees, in which case we can [[10]] our thirst.\" Encouraged by these words, the man picked himself up to continue on the journey."
  },
  {
   "id": "cloze-47",
@@ -766,35 +750,27 @@
    "smell"
   ],
   "accepted": [
+   [
+    "sold"
+   ],
    [],
-   [
-    "cultivated"
-   ],
-   [
-    "require"
-   ],
-   [
-    "maximum"
-   ],
+   [],
+   [],
    [],
    [],
    [],
    [
     "Of"
    ],
-   [
-    "recognised"
-   ],
-   [
-    "odour"
-   ]
+   [],
+   []
   ],
   "text": "The banana is a fast-growing crop. It is [[1]] all year round, unlike many other fruit that have a growing season. There are over seven varieties of bananas [[2]] in Malaysia alone. The most popular ones are the 'rastali' and 'pisang raja'. They are commonly grown in gardens and plantations because they [[3]] little care.\n\nThe banana plant can grow up to a [[4]] of fifteen metres. The leaves of the banana plant are very useful. They can be used to [[5]] cakes and rice like the popular Malay dish, nasi lemak. Many Indian restaurants also use banana leaves as plates to [[6]] the food to customers.\n\nSome other popular [[7]] available in Malaysia are durians, mangosteens, coconuts, cempedak, rambutans and mangoes. [[8]] these, the durian is the crowd favourite. It is widely [[9]] in Asia as the 'king of fruit'. There are still those who dislike this fruit because of its pungent [[10]]."
  },
  {
   "id": "cloze-48",
   "exercise": 48,
-  "title": "The Forest Fire",
+  "title": "The Fire Plane",
   "level": "Basic",
   "type": "typein",
   "answers": [
@@ -811,7 +787,7 @@
   ],
   "accepted": [
    [
-    "site"
+    "place"
    ],
    [],
    [
@@ -820,14 +796,10 @@
    [],
    [],
    [],
-   [
-    "scooped"
-   ],
    [],
    [],
-   [
-    "stopping"
-   ]
+   [],
+   []
   ],
   "text": "A fire broke out in the middle of a forest, south of the national park, yesterday afternoon. It would take a fire engine hours to reach the [[1]]. By then, the fire would have already engulfed a large part of the forest. In such cases, it was best to use a fire plane. It would be able to reach there [[2]] minutes.\n\nThe fire plane swooped down and flew [[3]], just above the raging flames. The tanks which were filled with water and fitted at the bottom of the aircraft opened to [[4]] gallons of water onto the burning site.\n\nTo [[5]] the tank, the plane whizzed to a nearby lake. An amphibious aircraft, it had no problem [[6]] on both land and water. The plane [[7]] water from the lake, filling the tank with water.\n\nThe fire plane flew back to the forest. Once again, the aircraft released the water [[8]] on the flames. Several more [[9]] were made. To and fro, the aircraft flew. The fire was eventually put out after twenty minutes. The fire plane had succeeded in [[10]] the fire from spreading."
  },
@@ -853,25 +825,15 @@
    [
     "construct"
    ],
-   [
-    "employed"
-   ],
    [],
    [],
-   [
-    "groan"
-   ],
    [],
    [],
-   [
-    "gave"
-   ],
-   [
-    "astonished"
-   ],
-   [
-    "problem"
-   ]
+   [],
+   [],
+   [],
+   [],
+   []
   ],
   "text": "A man inherited a piece of land from his father. The young landowner decided to [[1]] a new house on this piece of land. He [[2]] a team of workers and carpenters to carry out the project. Every day, he would visit the site to check on the progress of the work. He noticed that one of the workers always wore a sad expression on his [[3]]. The worker would stand all [[4]] by himself at the side, quietly watching the others do the work. Every few minutes, he would take a deep breath and let out a heavy [[5]]. Finally, the curious young landowner went up to him and asked him kindly.\n\n\"What's the matter? Is everything all right?\"\n\n\"Sir,\" replied the worker sadly, \"I want to work like the others but I can't. You see, I cannot work with an [[6]] stomach.\" On hearing his explanation, the landowner was filled with compassion. He immediately went back home and soon, [[7]] to the site with some food. The kind landowner [[8]] the food to the worker, saying, \"Here, have something to eat.\" The hungry worker ate quickly. Then he walked back to where the other workers were. After a while, the landowner was [[9]] to see the same worker standing and watching the other workers with the same sad expression again. Greatly concerned, the landowner inquired what the [[10]] was with him this time.\n\n\"Sir,\" replied the worker, \"I want to work like the others but I can't. I cannot work on a full stomach!\""
  },
@@ -895,32 +857,24 @@
   ],
   "accepted": [
    [
-    "song"
-   ],
-   [],
-   [
-    "beautifully"
+    "music"
    ],
    [],
    [],
    [],
    [],
-   [
-    "began"
-   ],
-   [
-    "Within"
-   ],
-   [
-    "feeble"
-   ]
+   [],
+   [],
+   [],
+   [],
+   []
   ],
   "text": "Once upon a time, there lived a cheery carefree donkey. He was always happy, contented to have a quiet day at the meadow enjoying the grass and roots. One day, he heard some grasshoppers singing. \"What a wonderful [[1]] that is!\" he thought to himself. \"How I wish I could make music as melodious as that!\" He tried to sing but could produce [[2]] except 'Hee-haw!' The donkey was very disappointed. He wondered for a long time why he was unable to sing as [[3]] as the grasshoppers.\n\n\"It must have something to do with the [[4]] that grasshoppers eat,\" the donkey thought to himself. He made up his [[5]] to find out more. He found a group of grasshoppers in the meadow. \"Could you please tell me what you have for your meals every day that makes you sing so beautifully? I wish I could do the [[6]].\"\n\n\"Well,\" answered the grasshoppers cheerily, \"we have dew for breakfast, dew for dinner, and dew for supper — that's all. We never eat [[7]] else.\"\n\nOn hearing that, the silly donkey [[8]] on his new diet of having dew for all his meals. He had dew for breakfast. He had dew again for dinner and supper. [[9]] a few weeks, he became very thin. He had almost no energy left in him. He was so [[10]] that he could not even say 'Hee-haw!'"
  },
  {
   "id": "cloze-51",
   "exercise": 51,
-  "title": "The Coal Mine",
+  "title": "Stanley in the Coal Mine",
   "level": "Basic",
   "type": "typein",
   "answers": [
@@ -937,18 +891,17 @@
   ],
   "accepted": [
    [],
+   [
+    "lighted"
+   ],
    [],
    [],
    [],
    [
-    "loaded"
+    "force"
    ],
    [
-    "impacting"
-   ],
-   [
-    "rush",
-    "hurried"
+    "rush"
    ],
    [],
    [
@@ -979,21 +932,28 @@
    "preventing"
   ],
   "accepted": [
+   [
+    "group"
+   ],
    [],
    [],
-   [],
-   [],
+   [
+    "caught"
+   ],
    [
     "rapidly"
    ],
    [],
-   [],
    [
-    "show",
-    "revealed"
+    "population"
+   ],
+   [
+    "show"
    ],
    [],
-   []
+   [
+    "stopping"
+   ]
   ],
   "text": "It was October 1347. A [[1]] of trading ships had arrived at Messina in Sicily. Everyone on [[2]] the ships was dying of a mysterious illness. Their skins were [[3]] with dark blotches, their bodies were swollen and their tongues were black. The people of the town soon discovered that they had also [[4]] the deadly disease. The plague spread [[5]] through the island and then to the whole of Italy.\n\nThe Black Death, as the illness was called, was believed to have originated in Asia. It was carried along the trade [[6]] through Russia and the Middle East. From Italy, it swept through France, Germany and then to Britain. Nearly a third of the [[7]] in Europe died in the epidemic.\n\nThe Black Death [[8]] the rate at which a disease can spread from one country to another quickly. The germs were carried by fleas which [[9]] in the fur of black rats. At that time, there were many rats in the towns and ships, and because there was no way of [[10]] them from moving about, the disease spread uncontrollably."
  },
@@ -1016,20 +976,32 @@
    "carried"
   ],
   "accepted": [
-   [],
+   [
+    "frequently"
+   ],
    [
     "capably"
    ],
    [
-    "This"
+    "this"
+   ],
+   [
+    "powerful"
    ],
    [],
+   [
+    "motion"
+   ],
    [],
-   [],
-   [],
-   [],
-   [],
-   []
+   [
+    "recorded"
+   ],
+   [
+    "broke"
+   ],
+   [
+    "blown"
+   ]
   ],
   "text": "A tornado is referred to as a violent and destructive whirlwind. Other [[1]] used terms are cyclone, twister and funnel. A tornado is [[2]] of marching across the country, uprooting everything in its path as it moves along.\n\nSome tornadoes begin over lakes and seas. [[3]] whirling winds are known as waterspouts. Although they spin more gently than tornadoes, they are still [[4]] enough to pick a boat clean out of the water.\n\nIn the past, waterspouts were [[5]] for long-necked sea monsters. As they spin up a funnel of water from a water body, they dart from left to right and this [[6]] resembles the moving necks and heads of dinosaurs. Even today, some people think a waterspout lies [[7]] the legend of Scotland's Loch Ness monster.\n\nBizarre accounts of fish, stones or frogs falling from the sky have been [[8]] in the past. In 1939, in Trowbridge in Wiltshire, people were astonished when a thunderstorm [[9]] and they saw hundreds of frogs falling down from the sky. It was 'raining' frogs, literally! It is a fact that waterspouts can suck up animals or anything on land or in the water. The objects and animals are then [[10]] along by the wind before being released to the ground."
  },
@@ -1054,37 +1026,33 @@
   "accepted": [
    [],
    [
-    "blind"
+    "examined"
    ],
    [
     "wise"
    ],
    [
-    "injuries"
+    "consequence"
    ],
    [
     "harm"
    ],
-   [
-    "common"
-   ],
-   [
-    "eye"
-   ],
-   [
-    "off"
-   ],
+   [],
+   [],
+   [],
    [
     "using"
    ],
-   []
+   [
+    "well"
+   ]
   ],
   "text": "The eye is a delicate sense organ. Even the areas around our eyes get bruised easily. Because our eyes are sensitive organs, we should take extra [[1]] of them. Any type of injury to the eye can become serious and should be [[2]] without delay. Even if there appears to be no obvious damage to the area, it is [[3]] to have any eye injury evaluated by an ophthalmologist.\n\nEye injuries can be the [[4]] of a laceration, a chemical burn, an embedded object in the eye or a blow to the eye. Even a small foreign particle such as soap solution in the eye, if not removed properly, can [[5]] the eye.\n\nCommon signs and [[6]] of a possible eye injury include a visible bruise or cut, a pain in or around the eye and sensitivity to light. The inability to keep the eye open, blurred or impaired [[7]], constant tearing, rapid blinking and headache are also tell-tale signs of an injured eye.\n\nThere are many ways you can protect your eyes from harm. You can cut [[8]] the risk of eye injuries by being very careful when [[9]] detergents, chemicals and sharp objects. If the detergents or chemicals get into your eyes accidentally, try not to panic. Wash your eyes [[10]] with water and see a doctor if the irritation persists."
  },
  {
   "id": "cloze-55",
   "exercise": 55,
-  "title": "Meteors",
+  "title": "Shooting Stars",
   "level": "Intermediate",
   "type": "typein",
   "answers": [
@@ -1101,8 +1069,8 @@
   ],
   "accepted": [
    [
-    "actually",
-    "actual"
+    "actual",
+    "actually"
    ],
    [
     "small"
@@ -1110,7 +1078,9 @@
    [
     "only"
    ],
-   [],
+   [
+    "from"
+   ],
    [
     "beam"
    ],
@@ -1118,18 +1088,22 @@
     "shut"
    ],
    [],
-   [],
+   [
+    "fast"
+   ],
    [
     "few"
    ],
-   []
+   [
+    "continue"
+   ]
   ],
   "text": "\"Here's another kind of star, isn't it?\" exclaimed Justin as he flipped through the pages of the National Geographic magazine.\n\n\"Many people call it a shooting star but its [[1]] name is meteor,\" explained Sheila.\n\n\"Meteors start [[2]] as pea-sized pieces of space rocks. They are so small that hundreds can fit [[3]] an astronaut's pocket! When these space rocks hurtle through space and enter the earth's atmosphere, they burn up and disappear. From the ground, they look like bright lights streaking [[4]] the night sky. These [[5]] of light are what we call meteors,\" continued Sheila.\n\n\"Some people believe that we should [[6]] our eyes and make a wish if we spot a shooting star,\" Justin exclaimed with a smile. \"They say whatever you wish for will then come [[7]]!\"\n\n\"You will have to be very [[8]] because the shooting star will be gone in a flash!\" added Sheila.\n\nJustin pointed at another picture on the magazine and remarked, \"The caption below this says 'meteor shower'. What is that?\"\n\n\"They are [[9]] hundreds of meteors coming down from the same spot in the sky. Periodically, we will be able to see meteor showers. They can [[10]] for a few hours to several days,\" Sheila smiled."
  },
  {
   "id": "cloze-56",
   "exercise": 56,
-  "title": "The Fire at the Flats",
+  "title": "The Christmas Fire",
   "level": "Intermediate",
   "type": "typein",
   "answers": [
@@ -1145,25 +1119,35 @@
    "under"
   ],
   "accepted": [
+   [
+    "enjoying"
+   ],
    [],
-   [],
-   [],
-   [],
+   [
+    "out"
+   ],
+   [
+    "bigger"
+   ],
    [
     "stuck"
    ],
    [],
-   [],
-   [],
+   [
+    "streams"
+   ],
+   [
+    "climped"
+   ],
    [],
    []
   ],
-  "text": "Henry's family and relatives were at his grandmother's house. They were [[1]] Christmas.\n\n\"Let's play hide-and-seek!\" suggested Aaron to his five cousins.\n\n\"No, let's play knights and dragons!\" yelled Henry.\n\nSuddenly, Marianne shouted, \"Quick! Come and take a look!\" She had spotted black smoke coming out from the opposite [[2]] of flats. Everyone rushed [[3]] and looked out the window. A flat on the fourth floor was on fire! The fire was burning ferociously and appeared to be getting [[4]]\n\n\"Dad, there's someone waving his hands at the fourth floor window. I think he is [[5]] and there is no way for him to escape! I hope the firefighters come soon!\" Henry shouted.\n\nJust then, a [[6]] was heard. The firefighters had arrived together with an ambulance. Within minutes, the firefighters set up the hoses and aimed the strong [[7]] of water at the fire. Another team of firefighters extended the hydraulic ladder to reach the burning flat. One courageous firefighter [[8]] up the ladder despite the blazing flames.\n\nEveryone held their [[9]] as the brave firefighter made his way up the ladder. He reached the fourth floor, grabbed hold of the victim and strapped him close to him. All of us cheered as he made his way down the ladder carefully.\n\nSoon, the fire was brought [[10]] control."
+  "text": "Henry's family and relatives were at his grandmother's house. They were [[1]] Christmas.\n\n\"Let's play hide-and-seek!\" suggested Aaron to his five cousins.\n\n\"No, let's play knights and dragons!\" yelled Henry.\n\nSuddenly, Marianne shouted, \"Quick! Come and take a look!\" She had spotted black smoke coming out from the opposite [[2]] of flats. Everyone rushed [[3]] and looked out the window. A flat on the fourth floor was on fire! The fire was burning ferociously and appeared to be getting [[4]]\n\n\"Dad, there's someone waving his hands at the fourth floor window. I think he is [[5]] and there is no way for him to escape! I hope the firefighters come soon!\" Henry shouted.\n\nJust then, a [[6]] was heard. The firefighters had arrived together with an ambulance. Within minutes, the firefighters set up the hoses and aimed the strong [[7]] of water at the fire. Another team of firefighters extended the hydraulic ladder to reach the burning flat. One courageous firefighter [[8]] up the ladder despite the blazing flames.\n\nEveryone held their [[9]] as the brave firefighter made his way up the ladder. He reached the fourth floor, grabbed hold of the victim and strapped him close to him. All of us cheered as he made his way down the ladder carefully. Soon, the fire was brought [[10]] control."
  },
  {
   "id": "cloze-57",
   "exercise": 57,
-  "title": "An Astronaut in Space",
+  "title": "An Astronaut's Day in Space",
   "level": "Intermediate",
   "type": "typein",
   "answers": [
@@ -1179,19 +1163,27 @@
    "while"
   ],
   "accepted": [
-   [],
-   [],
-   [],
-   [],
-   [],
+   [
+    "drift"
+   ],
    [],
    [],
    [
-    "since"
+    "permitted"
    ],
    [],
    [
-    "when"
+    "needs"
+   ],
+   [
+    "team"
+   ],
+   [
+    "because"
+   ],
+   [],
+   [
+    "as"
    ]
   ],
   "text": "An astronaut living in space begins a day in much the same way as he would on earth despite the lack of gravity. The astronaut is able to brush his teeth and wash his face. It is, however, rather challenging as the water droplets will [[1]] around without gravity to pull them downwards. The astronaut will also have to make [[2]] with sponge baths.\n\nThere is a special menu planned for the astronaut on board a spaceship which [[3]] beverages and food items. The astronaut is [[4]] to have a maximum of three main meals a day. The meal varies each day of the week. At the end of the week, the menu is [[5]] and the astronaut eats the meals he had on the first day. The food that is brought on a shuttle mission can be dehydrated, in natural form or fresh. Sometimes, they are kept in thermostabilised cans or sealed pouches. It [[6]] only thirty minutes to cook a delicious meal for a [[7]] of up to seven people on a space mission. The astronauts have to eat slowly and carefully or the food will float away.\n\nWhen it is time for bed after a day's work, the astronauts can choose to sleep in any position [[8]] there is no gravity. However, they have to make sure that they strap themselves in [[9]] so that they do not float around and bump into things [[10]] they are asleep."
@@ -1218,15 +1210,21 @@
    [
     "soft"
    ],
-   [],
+   [
+    "toward"
+   ],
    [
     "neared"
    ],
    [
     "dried"
    ],
-   [],
-   [],
+   [
+    "Amid"
+   ],
+   [
+    "journey"
+   ],
    [
     "frightened"
    ],
@@ -1234,14 +1232,13 @@
     "response"
    ],
    [
-    "snatch",
-    "grabbed"
+    "snatch"
    ],
    [
     "closest"
    ]
   ],
-  "text": "Mr and Mrs Lee were walking under a block of flats after their usual evening jog. They heard a very [[1]] cry coming from behind a bench. It was almost inaudible. They walked cautiously [[2]] the sound and from a distance, they saw a young girl sitting on the ground. They sensed something was wrong and [[3]] her quietly.\n\nOn seeing the two grown-ups, the girl [[4]] her tears. Mrs Lee assured her that they were there to help. They asked what had happened. [[5]] sobs, she told them that she was on her [[6]] home after tuition class when she noticed a middle-aged man loitering near the lift. She did not recognise him and was sure he was not one of the neighbours living in the same block.\n\nShe ignored the stranger and entered the lift. When the lift door was about to close, the stranger suddenly dashed into the lift. This [[7]] her. Her immediate [[8]] was to reach out for the 'open' button. Unfortunately, before she could do anything, the stranger reached out and [[9]] the thin gold chain around her neck. He dashed out of the lift when the doors opened on the fourth floor. The young girl was so stunned that when the lift brought her back down to the ground floor, she ran out and hid behind the bench in shock before she burst into tears.\n\nMr and Mrs Lee were appalled. They accompanied the girl back to her flat and alerted her parents. Together, they took her to the [[10]] neighbourhood police station to make a report."
+  "text": "Mr and Mrs Lee were walking under a block of flats after their usual evening jog. They heard a very [[1]] cry coming from behind a bench. It was almost inaudible. They walked cautiously [[2]] the sound and from a distance, they saw a young girl sitting on the ground. They sensed something was wrong and [[3]] her quietly.\n\nOn seeing the two grown-ups, the girl [[4]] her tears. Mr and Mrs Lee assured her that they were there to help. They asked what had happened. [[5]] sobs, she told them that she was on her [[6]] home after tuition class when she noticed a middle-aged man loitering near the lift. She did not recognise him and was sure he was not one of the neighbours living in the same block.\n\nShe ignored the stranger and entered the lift. When the lift door was about to close, the stranger suddenly dashed into the lift. This [[7]] her. Her immediate [[8]] was to reach out for the 'open' button. Unfortunately, before she could do anything, the stranger reached out and [[9]] the thin gold chain around her neck. He dashed out of the lift when the doors opened on the fourth floor. The young girl was so stunned that when the lift brought her back down to the ground floor, she ran out and hid behind the bench in shock before she burst into tears.\n\nMr and Mrs Lee were appalled. They accompanied the girl back to her flat and alerted her parents. Together, they took her to the [[10]] neighbourhood police station to make a report."
  },
  {
   "id": "cloze-59",
@@ -1308,18 +1305,21 @@
   "accepted": [
    [],
    [
-    "disappeared",
-    "vanish"
+    "disappeared"
    ],
    [
     "rises"
    ],
-   [],
+   [
+    "up"
+   ],
    [
     "change"
    ],
    [],
-   [],
+   [
+    "drop"
+   ],
    [
     "form"
    ],
@@ -1355,7 +1355,9 @@
    [],
    [],
    [],
-   [],
+   [
+    "although"
+   ],
    [
     "idea"
    ]
@@ -1381,13 +1383,17 @@
    "attract"
   ],
   "accepted": [
+   [
+    "most"
+   ],
    [],
    [],
    [],
    [],
    [],
-   [],
-   [],
+   [
+    "locate"
+   ],
    [],
    [],
    []
@@ -1449,14 +1455,18 @@
    "continue"
   ],
   "accepted": [
-   [],
+   [
+    "inspection"
+   ],
    [],
    [],
    [],
    [
     "while"
    ],
-   [],
+   [
+    "alert"
+   ],
    [],
    [],
    [],
@@ -1473,7 +1483,7 @@
   "answers": [
    "ear",
    "over",
-   "herself",
+   "himself",
    "shrugged",
    "earlier",
    "immediate",
@@ -1485,10 +1495,15 @@
   "accepted": [
    [],
    [],
+   [
+    "herself"
+   ],
    [],
    [],
-   [],
-   [],
+   [
+    "total",
+    "complete"
+   ],
    [
     "peer"
    ],
@@ -1507,7 +1522,7 @@
   "level": "Advanced",
   "type": "typein",
   "answers": [
-   "return",
+   "returned",
    "When",
    "saw",
    "something",
@@ -1519,7 +1534,9 @@
    "before"
   ],
   "accepted": [
-   [],
+   [
+    "return"
+   ],
    [],
    [],
    [],
@@ -1555,7 +1572,9 @@
    [
     "looking"
    ],
-   [],
+   [
+    "beneath"
+   ],
    [],
    [],
    [],
@@ -1585,7 +1604,9 @@
    "hatches"
   ],
   "accepted": [
-   [],
+   [
+    "using"
+   ],
    [
     "start"
    ],
@@ -1601,7 +1622,9 @@
    [
     "close"
    ],
-   [],
+   [
+    "against"
+   ],
    [
     "hatch"
    ]
@@ -1643,7 +1666,8 @@
     "down"
    ],
    [
-    "After"
+    "After",
+    "once"
    ],
    [],
    [],
@@ -1666,7 +1690,7 @@
    "measured",
    "contact",
    "by",
-   "above",
+   "reached",
    "happened",
    "found",
    "smaller"
@@ -1683,16 +1707,15 @@
    ],
    [
     "longed",
-    "estimated"
+    "estimated",
+    "thought"
    ],
    [
     "crack"
    ],
    [],
    [
-    "in",
-    "reached",
-    "above"
+    "in"
    ],
    [
     "happens",
@@ -1700,7 +1723,8 @@
    ],
    [
     "belief",
-    "discovered"
+    "discovered",
+    "believed"
    ],
    [
     "big"
