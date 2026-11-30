@@ -1,0 +1,328 @@
+[
+ {
+  "id": "math-q3",
+  "number": "3",
+  "title": "Tap flow rate",
+  "marks": 2,
+  "text": "A tap takes 25 seconds to completely fill up a container with a capacity of 650 ml. What is the rate of the flow of water in millilitres per second?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 26,
+    "display": "26 ml/s",
+    "unit": "ml/s",
+    "working": "650 ÷ 25 = 26 ml/s.",
+    "pupil": "26",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q4",
+  "number": "4",
+  "title": "Green pens",
+  "marks": 2,
+  "text": "Container A has 100 pens, 4% of which are green. Container B has 300 pens, 8% of which are green. What percentage of the total number of pens in containers A and B are green?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 7,
+    "display": "7%",
+    "unit": "%",
+    "working": "Green pens in A: 4% of 100 = 4. Green pens in B: 8% of 300 = 24. Total green = 4 + 24 = 28 out of 100 + 300 = 400 pens. 28 ÷ 400 = 7%. Do not just add the percentages (4% + 8% = 12%) — the containers hold different numbers of pens.",
+    "pupil": "12%",
+    "pupilCorrect": false
+   }
+  ]
+ },
+ {
+  "id": "math-q5",
+  "number": "5",
+  "title": "Sweets portions",
+  "marks": 2,
+  "text": "Kenny bought a packet of sweets. He divided the sweets into 5 equal portions. He gave 1 portion and 9 more sweets to his older brother and 2 portions and 3 more sweets to his younger brother. He was left with 36 sweets. How many sweets were there in the packet at first?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 120,
+    "display": "120 sweets",
+    "unit": "sweets",
+    "working": "Let 1 portion be 1 unit. The packet is 5 units. Kenny gave away 3 units + 9 + 3 sweets and had 36 left, so 5 units = 3 units + 48 sweets. 2 units = 48 sweets, so 1 unit = 24 sweets. The packet had 5 × 24 = 120 sweets. Check: 33 + 51 + 36 = 120.",
+    "pupil": "80",
+    "pupilCorrect": false
+   }
+  ]
+ },
+ {
+  "id": "math-q6",
+  "number": "6",
+  "title": "Muffins and buns",
+  "marks": 3,
+  "text": "At a confectionery, Mr Tan paid $12.40 for 4 muffins and 5 hotdog buns. Mr Foo paid $40.80 for 12 muffins and 17 hotdog buns. Mr Chan bought 20 hotdog buns. How much did Mr Chan pay for all the hotdog buns?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 36,
+    "display": "$36",
+    "unit": "$",
+    "working": "3 × Mr Tan: 12 muffins + 15 buns = $37.20. Mr Foo − that: 2 buns = $40.80 − $37.20 = $3.60, so 1 bun = $1.80. 20 buns = 20 × $1.80 = $36.",
+    "pupil": "$36",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q7",
+  "number": "7",
+  "title": "Stamps",
+  "marks": 3,
+  "text": "Ali and Jacob collected 504 stamps altogether. 25% of Ali's stamp collection was 54 more than 20% of Jacob's collection. How many stamps did Ali collect?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 344,
+    "display": "344 stamps",
+    "unit": "stamps",
+    "working": "Ali + Jacob = 504. 25% of Ali − 20% of Jacob = 54. Multiply by 20: 5 × Ali − 4 × Jacob = 1080. With Ali = 504 − Jacob: 5 × 504 − 9 × Jacob = 1080, so 9 × Jacob = 1440 and Jacob = 160. Ali = 504 − 160 = 344. Check: 25% of 344 = 86, 20% of 160 = 32, and 86 − 32 = 54.",
+    "pupil": "360",
+    "pupilCorrect": false
+   }
+  ]
+ },
+ {
+  "id": "math-q8",
+  "number": "8",
+  "title": "Balloons",
+  "marks": 3,
+  "text": "Peter needs some balloons for a carnival. The balloons are sold in packets of 80. Each packet is sold at $2.50. Peter has the exact amount of money to buy 4/5 of the required number of packets of balloons. When his mother gives him another $15, he is able to buy the required number of packets of balloons, with no extra money left. How many balloons does Peter need?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 2400,
+    "display": "2400 balloons",
+    "unit": "balloons",
+    "working": "The $15 is the missing 1/5 of the packets: $15 ÷ $2.50 = 6 packets = 1/5, so he needs 6 × 5 = 30 packets. 30 × 80 = 2400 balloons.",
+    "pupil": "2400",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q9",
+  "number": "9",
+  "title": "Stadium crowd",
+  "marks": 4,
+  "text": "At a stadium, 3/8 of the spectators were boys. 1/2 of the remaining audience were girls. There were 120 women and the number of men was 2/3 the number of women. How many people were there at the stadium?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 640,
+    "display": "640 people",
+    "unit": "people",
+    "working": "Men = 2/3 × 120 = 80, so adults = 120 + 80 = 200. Boys are 3/8, girls are 1/2 of the remaining 5/8 = 5/16, so adults are 1 − 3/8 − 5/16 = 5/16 of everyone. Total = 200 ÷ 5 × 16 = 640.",
+    "pupil": "640",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q10",
+  "number": "10",
+  "title": "Flags on a string",
+  "marks": 4,
+  "text": "Identical flags are tied to a string that is 17.3 m in length. The base of each flag is 1.3 m. How many flags are there on the string if there is a 0.7 m gap between each flag? (The diagram shows the first flag at the left end of the string and the last flag at the right end.)",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 9,
+    "display": "9 flags",
+    "unit": "flags",
+    "working": "With n flags there are n − 1 gaps: 1.3n + 0.7(n − 1) = 17.3. So 2n − 0.7 = 17.3, 2n = 18 and n = 9. Check: 9 × 1.3 + 8 × 0.7 = 11.7 + 5.6 = 17.3 m.",
+    "pupil": "9",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q11",
+  "number": "11",
+  "title": "Party boys and girls",
+  "marks": 4,
+  "text": "At a party, there was an equal number of boys and girls at first. During the party, 16 boys left and 8 girls joined the party. In the end, there were three times as many girls as boys. How many boys were there at the party at first?",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 28,
+    "display": "28 boys",
+    "unit": "boys",
+    "working": "After the changes there are 16 + 8 = 24 more girls than boys. Girls = 3 × boys at the end, so 2 × boys (at the end) = 24 and there were 12 boys left. At first: 12 + 16 = 28 boys.",
+    "pupil": "28",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q12",
+  "number": "12",
+  "title": "Ribbon bows",
+  "marks": 4,
+  "text": "Peixin had 50 m of ribbon. She wants to make 7 large bows and as many small bows using the ribbon. She has made 12 small bows and 7 large bows with 320 cm of ribbon. The length of ribbon she used for 3 large bows is the same as that for 4 small bows.",
+  "parts": [
+   {
+    "label": "(a)",
+    "prompt": "How many large bows can be made with the same length of ribbon used to make 12 small bows?",
+    "answer": 9,
+    "display": "9 large bows",
+    "unit": "large bows",
+    "working": "4 small bows use the same ribbon as 3 large bows, so 12 small bows = 3 × 4 small bows = 3 × 3 = 9 large bows.",
+    "pupil": "10",
+    "pupilCorrect": false
+   },
+   {
+    "label": "(b)",
+    "prompt": "How many more small bows can she make with the remaining ribbon?",
+    "answer": 312,
+    "display": "312 small bows",
+    "unit": "small bows",
+    "working": "1 small bow uses 15 cm: 12 small bows use 180 cm, so 7 large bows use 320 − 180 = 140 cm (1 large bow = 20 cm; check 3 × 20 = 4 × 15 = 60 cm). Ribbon left: 5000 − 320 = 4680 cm. 4680 ÷ 15 = 312 small bows.",
+    "pupil": "312",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q13",
+  "number": "13",
+  "title": "Red and white flags",
+  "marks": 5,
+  "text": "There were 510 red and white flags. After 2/3 of the red flags and 25% of the white flags were used to decorate a classroom, there were twice as many white flags as red flags.",
+  "parts": [
+   {
+    "label": "(a)",
+    "prompt": "How many more red flags than white flags were used?",
+    "answer": 120,
+    "display": "120 flags",
+    "unit": "flags",
+    "working": "Let red = R and white = W: R + W = 510. Red left = R/3, white left = 3W/4, and 3W/4 = 2 × R/3, so W = 8R/9. Then R + 8R/9 = 510, so R = 270 and W = 240. Red used = 2/3 × 270 = 180, white used = 25% × 240 = 60. 180 − 60 = 120 more red flags.",
+    "pupil": "120",
+    "pupilCorrect": true
+   },
+   {
+    "label": "(b)",
+    "prompt": "How many flags were left in the end?",
+    "answer": 270,
+    "display": "270 flags",
+    "unit": "flags",
+    "working": "Red left = 270 ÷ 3 = 90. White left = 240 − 60 = 180. Total left = 90 + 180 = 270.",
+    "pupil": "270",
+    "pupilCorrect": true
+   }
+  ]
+ },
+ {
+  "id": "math-q14",
+  "number": "14",
+  "title": "Folded paper",
+  "marks": 5,
+  "text": "Figure Y shows a rectangular piece of paper ACDF that measures 18 cm by 12 cm. AB = ED = 5 cm. The paper is folded along the dotted line BE such that point C touches point F as shown in Figure Z. (No diagram in the app yet — use the paper's Figure Y and Figure Z.)",
+  "parts": [
+   {
+    "label": "(a)",
+    "prompt": "Find the area of triangle ABF in Figure Z.",
+    "answer": 30,
+    "display": "30 cm²",
+    "unit": "cm²",
+    "working": "Triangle ABF has base AB = 5 cm and height AF = 12 cm. Area = 1/2 × 5 × 12 = 30 cm². Do not forget the half — 5 × 12 = 60 is the rectangle, not the triangle.",
+    "pupil": "60",
+    "pupilCorrect": false
+   },
+   {
+    "label": "(b)",
+    "prompt": "Find the area of Figure Z.",
+    "answer": 138,
+    "display": "138 cm²",
+    "unit": "cm²",
+    "working": "The whole rectangle is 18 × 12 = 216 cm². Triangle BCE has base BC = 18 − 5 = 13 cm and height 12 cm, so its area is 1/2 × 13 × 12 = 78 cm². When it folds over along BE it lands inside the paper, so the figure you see is 216 − 78 = 138 cm².",
+    "pupil": "132",
+    "pupilCorrect": false
+   }
+  ]
+ },
+ {
+  "id": "math-q15",
+  "number": "15",
+  "title": "Rods pattern",
+  "marks": 5,
+  "text": "Rashak uses rods to form a figure that follows a pattern. Layer 1: 1 triangle, 3 rods. Layer 2: 3 triangles, 9 rods. Layer 3: 5 triangles, 18 rods. Layer 4: 7 triangles, 30 rods. Layer 5: 9 triangles, 45 rods. (The triangle diagram is on the paper.)",
+  "parts": [
+   {
+    "label": "(a)(i)",
+    "prompt": "Layer 6 — number of rods used.",
+    "answer": 63,
+    "display": "63 rods",
+    "unit": "rods",
+    "working": "Rods: 3, 9, 18, 30, 45 — the gaps grow by 3 each time (6, 9, 12, 15), so the next gap is 18: 45 + 18 = 63. In general, layer n uses 3 × n × (n + 1) ÷ 2 rods.",
+    "pupil": "63",
+    "pupilCorrect": true
+   },
+   {
+    "label": "(a)(ii)",
+    "prompt": "Layer 10 — number of triangles.",
+    "answer": 19,
+    "display": "19 triangles",
+    "unit": "triangles",
+    "working": "Triangles: 1, 3, 5, 7, 9 — layer n has 2n − 1 triangles. Layer 10 has 2 × 10 − 1 = 19.",
+    "pupil": "19",
+    "pupilCorrect": true
+   },
+   {
+    "label": "(a)(iii)",
+    "prompt": "Layer 10 — number of rods used.",
+    "answer": 165,
+    "display": "165 rods",
+    "unit": "rods",
+    "working": "Layer n uses 3 × n × (n + 1) ÷ 2 rods. Layer 10: 3 × 10 × 11 ÷ 2 = 165.",
+    "pupil": "165",
+    "pupilCorrect": true
+   },
+   {
+    "label": "(b)",
+    "prompt": "How many rods would he use for a pattern with 15 layers?",
+    "answer": 360,
+    "display": "360 rods",
+    "unit": "rods",
+    "working": "Layer 15: 3 × 15 × 16 ÷ 2 = 360 rods.",
+    "pupil": "354",
+    "pupilCorrect": false
+   }
+  ]
+ },
+ {
+  "id": "math-bonus",
+  "number": "Bonus",
+  "title": "Concert tickets (Bonus)",
+  "marks": 0,
+  "text": "The price of a child ticket to a concert is $3 and an adult ticket to the same concert is $8. The amount collected from the sale of the child tickets is $730 less than the amount from the sale of the adult tickets. The number of child tickets sold is 35 fewer than the number of adult tickets sold. How many tickets are sold altogether? (Optional — no marks printed on the paper.)",
+  "parts": [
+   {
+    "label": "",
+    "prompt": "",
+    "answer": 215,
+    "display": "215 tickets",
+    "unit": "tickets",
+    "working": "Let A be the number of adult tickets. Child tickets = A − 35. 8A − 3(A − 35) = 730, so 5A + 105 = 730, 5A = 625 and A = 125 adults. Children = 125 − 35 = 90. Altogether: 125 + 90 = 215 tickets. 125 on its own is only the adult tickets.",
+    "pupil": "125",
+    "pupilCorrect": false
+   }
+  ]
+ }
+]

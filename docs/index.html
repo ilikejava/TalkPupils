@@ -82,6 +82,7 @@
 <nav class="tabs" id="tabs">
   <button data-tab="read" class="active">Read Aloud</button>
   <button data-tab="cloze">Cloze</button>
+  <button data-tab="math">Maths</button>
   <button data-tab="type">Typing Quest</button>
   <button data-tab="words">Words</button>
   <button data-tab="oral">Oral Partner</button>
@@ -170,6 +171,27 @@
         <button id="clozeAgainBtn" class="btn hidden">Try again</button>
       </div>
       <div id="clozeResult" class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ MATHS ============ -->
+  <section id="tab-math" class="tabpage">
+    <div class="card">
+      <h2>Maths</h2>
+      <p class="muted">P5 Math Paper 2 — word problems, 2 marks each unless shown. Type your answer (just the number is fine — $ and % are ignored), then tap Check answers to see the working. Questions you got wrong on the paper are in the retry list below; answer one fully correctly and it leaves the list.</p>
+      <div id="mathRetry"></div>
+      <div id="mathList" class="row"></div>
+    </div>
+    <div class="card hidden" id="mathCard">
+      <h2 id="mathTitle"></h2>
+      <p id="mathMeta" class="muted"></p>
+      <p id="mathText" class="cloze-text"></p>
+      <div id="mathParts"></div>
+      <div class="row">
+        <button id="mathCheckBtn" class="btn primary">Check answers</button>
+        <button id="mathAgainBtn" class="btn hidden">Try again</button>
+      </div>
+      <div id="mathResult" class="feedback"></div>
     </div>
   </section>
 
@@ -505,9 +527,9 @@
 <footer class="muted small" id="siteFooter">
   All pupil data is saved in your TalkPupils account (Supabase) — sign in on any device to see the same pupils and progress. Works best in Google Chrome — microphone and speech need Chrome.
 </footer>
-<p class="muted small" id="appVersion">TalkPupils web · v53</p>
+<p class="muted small" id="appVersion">TalkPupils web · v54</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="app.js?v=53"></script>
+<script src="app.js?v=54"></script>
 </body>
 </html>

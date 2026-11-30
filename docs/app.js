@@ -472,6 +472,9 @@ const state = {
   grammar: {},      // passage id -> {highlights: [{text, type, note}]}
   cloze: [],        // cloze exercises [{id, exercise, title, level, words[12], answers[10], text with [[n]]}] — typein (Ex 61-70, v48) has type:"typein" + accepted[10] instead of words
   clozeCurrent: null,
+  math: [],        // P5 maths questions [{id, number, title, marks, text, parts:[{label, prompt, answer, display, unit, working, pupil, pupilCorrect}]}] (v54)
+  mathCurrent: null,
+  mathRetryDone: [], // question ids cleared from the retry list by a fully-correct retry (v54)
   mastery: { words: {}, passages: {}, oral: {} },  // per-word / per-passage / per-topic spaced-repetition records
   passages: [],     // unified list {id, num, group, title, text}
   sbc: null,        // built-in Oral Partner bank {topics: [...], starters: {...}}
@@ -587,6 +590,7 @@ function initTabs() {
     if (b.dataset.tab === "oral") renderOralTopics();
     if (b.dataset.tab === "words") renderQuestCard();
     if (b.dataset.tab === "cloze") renderClozeList();
+    if (b.dataset.tab === "math") renderMathList();
   });
 }
 
@@ -3604,6 +3608,7 @@ function sessionLabel(x) {
   if (x.kind === "spell") return "Listen & Spell — " + (x.unit || "");
   if (x.kind === "grammar") return "Grammar quiz — " + (x.passageTitle || "");
   if (x.kind === "oral") return "Oral Partner — " + (x.topicTitle || "") + " (" + (x.mode || "mock") + ")";
+  if (x.kind === "math") return (x.game || "Maths");
   return x.kind || "Practice";
 }
 function sessionResult(x) {
@@ -3615,6 +3620,7 @@ function sessionResult(x) {
   if (x.kind === "oral") return "SBC mark " + (x.sbcMark != null ? x.sbcMark : "—") + "/25" +
     (x.answers ? " · " + x.answers.map((a) => (a.score != null ? a.score : "—") + "/5").join(", ") : "") +
     (x.aiSbcMark != null ? " · AI " + x.aiSbcMark + "/25" : "");
+  if (x.kind === "math") return (x.score || 0) + "/" + (x.total || 0) + " parts correct";
   return "";
 }
 
@@ -4164,19 +4170,144 @@ function checkCloze() {
   saveSession({ kind: "cloze", game: "Cloze — Exercise " + ex.exercise, passageTitle: ex.title, score: correct, total: 10 }).catch(() => {});
 }
 
+
+/* ---------------- maths (v54) ---------------- */
+/* P5 Math Paper 2 (Q3-Q15 + Bonus; Q1-Q2 were not in the scan).
+   Type just the number — $, % and commas are ignored. The working is
+   shown only after checking, so the question is practice first.
+   Retry list: questions the pupil got wrong on the paper (pupilCorrect
+   false in math.json). A question leaves the list when every part is
+   answered correctly in the app; cleared ids are kept in localStorage
+   like the other small app preferences. */
+function initMath() {
+  $("mathCheckBtn").addEventListener("click", checkMath);
+  $("mathAgainBtn").addEventListener("click", () => { if (state.mathCurrent) renderMath(state.mathCurrent); });
+  try { state.mathRetryDone = JSON.parse(localStorage.getItem("talktupils_math_retry_done") || "[]"); } catch (e) { state.mathRetryDone = []; }
+}
+function mathRetryIds() {
+  return state.math.filter((q) => q.parts.some((p) => p.pupilCorrect === false) &&
+    state.mathRetryDone.indexOf(q.id) === -1).map((q) => q.id);
+}
+function renderMathList() {
+  const el = $("mathList");
+  if (!el) return;
+  el.innerHTML = "";
+  for (const q of state.math) {
+    const b = document.createElement("button");
+    b.className = "btn" + (state.mathCurrent && state.mathCurrent.id === q.id ? " primary" : "");
+    b.textContent = "Q" + q.number + " — " + q.title;
+    b.addEventListener("click", () => renderMath(q));
+    el.appendChild(b);
+  }
+  renderMathRetry();
+}
+function renderMathRetry() {
+  const host = $("mathRetry");
+  if (!host) return;
+  const ids = mathRetryIds();
+  if (!ids.length) {
+    host.innerHTML = "<p class=\"muted\">Retry list is clear — every Paper 2 question you got wrong has been answered correctly. 🎉</p>";
+    return;
+  }
+  host.innerHTML = "<p><b>🔁 Retry list — questions to revisit</b> (from your Paper 2, the ones you got wrong):</p>";
+  for (const id of ids) {
+    const q = state.math.find((x) => x.id === id);
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = "Q" + q.number + " — " + q.title;
+    b.addEventListener("click", () => renderMath(q));
+    host.appendChild(b);
+  }
+}
+function renderMath(q) {
+  state.mathCurrent = q;
+  $("mathCard").classList.remove("hidden");
+  $("mathTitle").textContent = "Q" + q.number + " — " + q.title;
+  $("mathMeta").textContent = q.marks ? q.marks + " marks" : "Bonus — optional, no marks on the paper";
+  $("mathText").textContent = q.text;
+  const host = $("mathParts");
+  host.innerHTML = "";
+  q.parts.forEach((p, i) => {
+    const row = document.createElement("div");
+    row.className = "math-part";
+    const lab = document.createElement("p");
+    lab.innerHTML = (p.label ? "<b>" + esc(p.label) + "</b> " : "") + esc(p.prompt || "Your answer:");
+    row.appendChild(lab);
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "cloze-blank";
+    inp.dataset.part = i;
+    inp.placeholder = p.unit || "answer";
+    inp.autocomplete = "off";
+    inp.autocapitalize = "off";
+    inp.spellcheck = false;
+    row.appendChild(inp);
+    if (p.unit) {
+      const u = document.createElement("span");
+      u.className = "muted";
+      u.textContent = " " + p.unit;
+      row.appendChild(u);
+    }
+    host.appendChild(row);
+  });
+  $("mathResult").innerHTML = "";
+  $("mathAgainBtn").classList.add("hidden");
+  $("mathCheckBtn").classList.remove("hidden");
+  renderMathList();
+}
+function mathNum(v) {
+  const n = parseFloat(String(v).replace(/[^0-9.\-]/g, ""));
+  return isNaN(n) ? null : n;
+}
+function checkMath() {
+  const q = state.mathCurrent;
+  if (!q) return;
+  const inputs = Array.from(document.querySelectorAll("#mathParts .cloze-blank"));
+  let correct = 0;
+  const lines = [];
+  inputs.forEach((el) => {
+    const p = q.parts[+el.dataset.part];
+    const got = mathNum(el.value);
+    const ok = got !== null && Math.abs(got - p.answer) < 0.001;
+    if (ok) correct++;
+    el.classList.toggle("right", ok);
+    el.classList.toggle("wrong", !ok);
+    el.disabled = true;
+    let line = "<p>" + (p.label ? "<b>" + esc(p.label) + "</b> " : "") +
+      (ok ? "✅ " : "❌ ") + "Answer: <b>" + esc(p.display) + "</b>. " + esc(p.working);
+    if (p.pupil !== null && p.pupil !== undefined) {
+      line += " On the paper you wrote " + esc(p.pupil) + (p.pupilCorrect ? " — that was right." : " — that was the mistake to fix.");
+    }
+    line += "</p>";
+    lines.push(line);
+  });
+  $("mathResult").innerHTML = "<b>" + correct + " / " + q.parts.length + " parts correct.</b> " +
+    (correct === q.parts.length ? "All correct! 🎉" : "Have another look at the working above, then try again.") +
+    lines.join("");
+  $("mathAgainBtn").classList.remove("hidden");
+  $("mathCheckBtn").classList.add("hidden");
+  if (correct === q.parts.length && mathRetryIds().indexOf(q.id) !== -1) {
+    state.mathRetryDone.push(q.id);
+    try { localStorage.setItem("talktupils_math_retry_done", JSON.stringify(state.mathRetryDone)); } catch (e) {}
+    renderMathRetry();
+  }
+  saveSession({ kind: "math", game: "Maths — Q" + q.number, passageTitle: q.title, score: correct, total: q.parts.length }).catch(() => {});
+}
+
 /* ---------------- init ---------------- */
 async function init() {
   initTabs();
   initProfiles();
   initRead();
   initCloze();
+  initMath();
   initType();
   initWords();
   initOral();
   initSettings();
   initBackup();
   try {
-    const [oracle, builtin, vocab, marking, grammarData, customVocab, clozeData] = await Promise.all([
+    const [oracle, builtin, vocab, marking, grammarData, customVocab, clozeData, mathData] = await Promise.all([
       fetch("content/oracle_passages.json").then((r) => r.json()),
       fetch("content/built_in_passages.json").then((r) => r.json()),
       fetch("content/vocab.json").then((r) => r.json()),
@@ -4184,12 +4315,14 @@ async function init() {
       fetch("content/grammar.json").then((r) => r.json()),
       apiGet("/api/custom-vocab"),
       fetch("content/cloze.json").then((r) => r.json()),
+      fetch("content/math.json").then((r) => r.json()),
     ]);
     state.oracle = oracle;
     state.builtin = builtin;
     state.vocab = vocab;
     state.grammar = grammarData;
     state.cloze = clozeData;
+    state.math = mathData;
     state.customVocab = customVocab.customVocab || [];
     state.markingDefault = marking.trim();
     // vocab entries are {word, unit, category, meaning}; add unit names
@@ -4201,6 +4334,7 @@ async function init() {
     renderMasteryLists();
     renderQuestCard();
     renderClozeList();
+    renderMathList();
     const [settings, customs, aiCfg] = await Promise.all([
       apiGet("/api/settings/marking"),
       apiGet("/api/custom-passages"),
