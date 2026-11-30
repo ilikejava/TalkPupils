@@ -1350,7 +1350,9 @@
    [],
    [],
    [],
-   [],
+   [
+    "season"
+   ],
    [],
    [],
    [],
@@ -1564,7 +1566,7 @@
    "around",
    "gathered",
    "lit",
-   "cracking",
+   "crackling",
    "soundly"
   ],
   "accepted": [
@@ -1580,7 +1582,9 @@
    [],
    [],
    [],
-   [],
+   [
+    "cracking"
+   ],
    []
   ],
   "text": "It was extremely dark in the cave. Jonathan took out a candle and lit it. Immediately, queer shadows jumped all round the cave.\n\n'I wish we could have a fire,' grumbled Joyce as she started to feel the [[1]].\n\n'No, we can't. The fire would smoke us out. There's no chimney here,' replied Thomas.\n\n'Yes, there is!' exclaimed Edward, [[2]] to a hole in the roof. 'If we light a fire just [[3]] that hole, it would act as a chimney, wouldn't it?'\n\nThomas looked at it thoughtfully. 'I still don't think so. We would be [[4]] by the smoke in the cave. Then we wouldn't be able to sleep.'\n\n'Can we light a fire at the entrance of the cave then?' argued Joyce who was beginning to [[5]] from the cold. 'My father said a fire helps to keep out the wild animals that might be prowling [[6]] the area.'\n\nEveryone laughed. 'All right, Joyce. We'll make a fire just for you!' said Anne.\n\nThe children [[7]] some sticks from the back of the cave. They lit the fire at the entrance of the cave. The dry sticks [[8]] easily.\n\nThe children went back to their sleeping bags, lay down and watched the orange flames leap about, making a [[9]] sound. The glow from the fire lit up the cave.\n\n'This is lovely, isn't it?' murmured Joyce, her eyelids growing heavy. Soon, all the children were [[10]] asleep."
@@ -1653,7 +1657,8 @@
    [],
    [
     "having",
-    "giving"
+    "giving",
+    "holding"
    ],
    [
     "improve"
@@ -1700,7 +1705,9 @@
     "in",
     "speechless"
    ],
-   [],
+   [
+    "under"
+   ],
    [
     "with",
     "from"

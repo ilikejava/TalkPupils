@@ -1,4 +1,4 @@
-# TalkPupils — website v50
+# TalkPupils — website v51
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v51: one more key fix from the cross-check — Ex 67 blank 9 "cracking" → "crackling" ("making a crackling sound" is the word for a fire's sound; the pupil's "cracking" still passes). Three more correct alternatives accepted: "holding" (Ex 69 blank 2, art classes), "season" (Ex 61 blank 4, festive season), "under" (Ex 70 blank 2, forming under the sea). Ex 70 blank 7 stays "reached" — "rose" does not fit the printed sentence (no "above" after the blank). Harness 486/486 (~/workspace/work/test-v51.mjs).
 
 v50: corrects the v49 data after a second photo check. Three v48 answer keys were wrong and are fixed (Ex 65 blank 3 "herself" → "himself" — Mr Lee is male; Ex 66 blank 1 "return" → "returned" — past tense; Ex 70 blank 7 "above" → "reached" — the sentence needs a verb), and "thought" (Ex 70 blank 4) and "believed" (Ex 70 blank 9) are now accepted. The Ex 45–60 entries now use the corrected extraction: printed titles restored (The Crow and the Pitcher, The Fire Plane, Stanley in the Coal Mine, Shooting Stars, The Christmas Fire, An Astronaut's Day in Space), Ex 58's passage text restored ("Mr and Mrs Lee assured"), and the accepted lists now include true synonyms (e.g. Ex 52 "group"/"caught"/"population", Ex 53 "frequently"/"powerful"/"motion"). The misspelling "symptons" and the two-word "eye vision" (Ex 54) are NOT accepted — misspellings still fail. Ten more sentence-checked alternatives added for Ex 61–70 (although, most, locate, inspection, alert, total, complete, beneath, using, against, once). Built-ins 27–52 regenerated from the corrected keys. Harness 480/480 (~/workspace/work/test-v50.mjs).
 
