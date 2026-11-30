@@ -1,4 +1,4 @@
-# TalkPupils — website v51
+# TalkPupils — website v52
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v52: strict marking, WILLIAM's call ("accept right answers only") — the 42 wrong pupil words are removed from the type-in accepted lists, each checked against its sentence (wrong tense: rush, recover, show, disappeared, snatch, return, peer; wrong form: capably, this, form, light, scared; wrong meaning: herself, beside, prevent, big, bites, music, out, draw, down, in, with, longed, crack, happens, belief, climped). Only the right word passes now — the key, plus true alternatives that fit the sentence (although, most, locate, thought, believed, speechless, holding, season, under). A wrong book answer now scores wrong and shows the right word. Harness 488/488 (~/workspace/work/test-v52.mjs).
 
 v51: one more key fix from the cross-check — Ex 67 blank 9 "cracking" → "crackling" ("making a crackling sound" is the word for a fire's sound; the pupil's "cracking" still passes). Three more correct alternatives accepted: "holding" (Ex 69 blank 2, art classes), "season" (Ex 61 blank 4, festive season), "under" (Ex 70 blank 2, forming under the sea). Ex 70 blank 7 stays "reached" — "rose" does not fit the printed sentence (no "above" after the blank). Harness 486/486 (~/workspace/work/test-v51.mjs).
 
