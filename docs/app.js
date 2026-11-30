@@ -2197,6 +2197,8 @@ const study = { hideMeanings: false };
 function unitName(u) {
   if (u === "my") return "My words";
   if (typeof u === "number" && u >= 201 && u <= 236) return "P4 Cloze Words " + (u - 200); // P4 cloze workbook words, split into small units (v45, unit 36 added v46, renamed from Zeen's v47)
+  if (u === 122) return "Spelling — Stellar Unit 8"; // v53: 20-word Stellar spelling units
+  if (u === 123) return "Spelling — Stellar Unit 9";
   if (typeof u === "number" && u >= 101) return "Spelling Week " + (u - 100);
   const names = { 1: "Coolie Boy", 2: "Amazing Friends", 3: "Ten", 4: "The Promise",
     5: "A Game of Emails", 6: "Martial Arts", 7: "Dogs with Jobs",
@@ -2372,6 +2374,22 @@ function questTodayUnit() {
   if (!weeks.length) return 0;
   return weeks[Math.floor(Date.now() / 86400000) % weeks.length];
 }
+/* The Stellar spelling units (v53) have 20 words, but the quest still
+   takes 5 words a day (3 rounds x 5). The 5 are picked deterministically
+   from the date + unit, so the quest card and the quest show the same
+   words, and a unit shows a different five each time it comes round. */
+function questTodayWords(unit) {
+  const words = unitWords(unit).slice();
+  if (words.length <= 5) return words;
+  const day = Math.floor(Date.now() / 86400000);
+  let seed = (day * 2654435761 + unit * 40503) >>> 0;
+  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = words.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    const t = words[i]; words[i] = words[j]; words[j] = t;
+  }
+  return words.slice(0, 5);
+}
 function questSessions() {
   return state.sessions.filter((s) => s.game === "Daily Spelling Quest");
 }
@@ -2382,7 +2400,7 @@ function questDoneToday() {
 function renderQuestCard() {
   const unit = questTodayUnit();
   if (!unit) { $("questToday").innerHTML = '<p class="muted">Spelling weeks are still loading…</p>'; return; }
-  const words = unitWords(unit);
+  const words = questTodayWords(unit);
   const qs = questSessions();
   const streak = computeStreak(qs);
   $("questStreak").textContent = (streak > 0 ? "🔥 " + streak + "-day quest streak! " : "") +
@@ -2398,7 +2416,7 @@ function questRoundName(idx) {
 function startQuest() {
   if (!currentProfile()) { alert("Add a pupil profile first (top right)."); return; }
   const unit = questTodayUnit();
-  const words = shuffle(unitWords(unit).slice());
+  const words = questTodayWords(unit);
   if (!words.length) { alert("No spelling words yet."); return; }
   quest.words = words;
   quest.qs = [];
@@ -4042,8 +4060,9 @@ function initProfiles() {
 }
 
 /* ---------------- cloze ---------------- */
-// Word-bank letters in the workbook: A-M with I omitted.
-const CLOZE_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M"];
+// Word-bank letters: A-M with I omitted in the workbook; the Chongfu
+// School sheets (v53) use A-Q with I omitted, so the list runs to Q.
+const CLOZE_LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "P", "Q"];
 function initCloze() {
   $("clozeCheckBtn").addEventListener("click", checkCloze);
   $("clozeAgainBtn").addEventListener("click", () => { if (state.clozeCurrent) renderCloze(state.clozeCurrent); });

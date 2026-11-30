@@ -1,4 +1,4 @@
-# TalkPupils — website v52
+# TalkPupils — website v53
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v53: P5 Stellar spelling Units 8 & 9 (40 words) + Chongfu School Cloze 7/8/9. (1) Spelling: Units 8 "Making Every Drop Count" and 9 "Urban Wildlife: Friend or Foe?" join the Words tab as two new units, 122 and 123 (20 words each, with the sheets' printed meanings; Unit 8 uses the test list's 20-item form, "perspective shifted" as one phrase). They are also in the Daily Spelling Quest rotation — the quest still takes 5 words a day, sampled deterministically from the date + unit, so a 20-word unit shows a different five each time it comes round. "rationing" and "initially" already existed as Stellar/cloze words — both versions are kept, as in v27. (2) Cloze: three Chongfu School P5 worksheets join as separate exercises (ids school-7/8/9, shown as Exercise S7/S8/S9 so they never collide with the workbook's Ex 8/9, which stay untouched), each with a word bank A–Q (I omitted) and a filled built-in passage (53–55). Keys were verified against the teacher's green corrections and the pupil's scores: Ex 7 Space Junk 9/10 (only blank 3 wrong — "to" for "or"; blank 4 she corrected herself from "by" to "of"); Ex 8 VendCafe 2/10 (only blanks 1 "at" and 5 "to" right; blank 7 is "as" — "As 24 hours a day", as the teacher corrected); Ex 9 Sophie Soon 2/10 (only blanks 3 "of" and 4 "who" ticked — she wrote "from" at both blanks 8 and 9, so blank 9 is marked wrong for the repeat use even though "from" is the right word; blank 6 is "by" and blank 10 is "before", both the teacher's green corrections). The workbook's Cloze Ex 6 (page 12) and Ex 7 are still missing — the school Ex 7 is a different exercise and does not fill that slot. Harness (~/workspace/work/test-v53.mjs).
 
 v52: strict marking, WILLIAM's call ("accept right answers only") — the 42 wrong pupil words are removed from the type-in accepted lists, each checked against its sentence (wrong tense: rush, recover, show, disappeared, snatch, return, peer; wrong form: capably, this, form, light, scared; wrong meaning: herself, beside, prevent, big, bites, music, out, draw, down, in, with, longed, crack, happens, belief, climped). Only the right word passes now — the key, plus true alternatives that fit the sentence (although, most, locate, thought, believed, speechless, holding, season, under). A wrong book answer now scores wrong and shows the right word. Harness 488/488 (~/workspace/work/test-v52.mjs).
 
