@@ -84,6 +84,7 @@
   <button data-tab="cloze">Cloze</button>
   <button data-tab="math">Maths</button>
   <button data-tab="verb">Verb Tense</button>
+  <button data-tab="game">Games</button>
   <button data-tab="type">Typing Quest</button>
   <button data-tab="words">Words</button>
   <button data-tab="oral">Oral Partner</button>
@@ -339,6 +340,72 @@
       </div>
     </div>
     <div id="verbPrintArea"></div>
+  </section>
+
+  <!-- ============ GAMES ============ -->
+  <section id="tab-game" class="tabpage">
+    <div class="card">
+      <h2>Games</h2>
+      <p class="muted">Word games using the words already in TalkPupils — Stellar vocabulary, spelling words and cloze words. Same games as Verb Tense, played with meanings instead of verb forms.</p>
+    </div>
+    <div class="card">
+      <h2>Match Pairs</h2>
+      <p class="muted">8 words and their 8 meanings, shuffled face-down. Tap two cards — a correct word ↔ meaning match stays face-up. Study only — no points are saved.</p>
+      <div class="row">
+        <button id="gameMatchStartBtn" class="btn primary">Deal the cards</button>
+      </div>
+      <p id="gameMatchStatus" class="muted"></p>
+      <div id="gameMatchGrid" class="game-match-grid"></div>
+    </div>
+    <div class="card">
+      <h2>Meaning Quiz</h2>
+      <p class="muted">10 rounds. Each round shows a word — pick the right meaning out of 4.</p>
+      <div class="row">
+        <button id="gameQuizStartBtn" class="btn primary">Start quiz</button>
+      </div>
+      <div id="gameQuiz" class="hidden">
+        <p id="gameQuizRound" class="muted"></p>
+        <p>What does <b id="gameQuizWord"></b> mean?</p>
+        <div id="gameQuizOptions" class="row"></div>
+        <div id="gameQuizResult" class="feedback"></div>
+        <div class="row">
+          <button id="gameQuizNextBtn" class="btn hidden">Next</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Flashcards</h2>
+      <p class="muted">Tap the card to flip it and see the meaning. Study only — no points are saved for flashcards.</p>
+      <div id="gameCard" class="game-card" tabindex="0">
+        <div id="gameCardFront"></div>
+        <div id="gameCardBack" class="hidden"></div>
+      </div>
+      <p class="muted small">Tap the card to flip it.</p>
+      <div class="row">
+        <button id="gamePrevBtn" class="btn">← Previous</button>
+        <button id="gameNextBtn" class="btn">Next →</button>
+        <button id="gameShuffleBtn" class="btn">Shuffle</button>
+      </div>
+      <div class="row">
+        <button id="gameKnowBtn" class="btn">✓ Know it</button>
+        <button id="gameLearningBtn" class="btn">Still learning</button>
+      </div>
+      <p class="muted small" id="gameCardPos"></p>
+    </div>
+    <div class="card">
+      <h2>Beat the Clock ⏱️</h2>
+      <p class="muted">60 seconds — pick the right meaning, one word at a time. A wrong answer just moves on to the next word. How many can you get?</p>
+      <div class="row">
+        <button id="gameClockStartBtn" class="btn primary">Start the clock</button>
+        <span id="gameClockTime" class="game-clock-time"></span>
+        <span id="gameClockScore" class="muted"></span>
+      </div>
+      <div id="gameClock" class="hidden">
+        <p>What does <b id="gameClockWord"></b> mean?</p>
+        <div id="gameClockOptions" class="row"></div>
+        <div id="gameClockResult" class="feedback"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ============ TYPE ============ -->
@@ -673,9 +740,9 @@
 <footer class="muted small" id="siteFooter">
   All pupil data is saved in your TalkPupils account (Supabase) — sign in on any device to see the same pupils and progress. Works best in Google Chrome — microphone and speech need Chrome.
 </footer>
-<p class="muted small" id="appVersion">TalkPupils web · v56</p>
+<p class="muted small" id="appVersion">TalkPupils web · v57</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="app.js?v=56"></script>
+<script src="app.js?v=57"></script>
 </body>
 </html>

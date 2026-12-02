@@ -482,6 +482,11 @@ const state = {
   verbFixer: null,  // sentence fixer {items, idx, score} (v55)
   verbClock: null,  // beat the clock {score, attempted, left, timer, current} (v55)
   versus: null,   // versus game {code, role, channel, phase, rounds, idx, score, startedAt, finishedAt, saved, oppName, oppVid, oppScore, oppCorrect, oppRound, oppDone, oppMs, oppPresent, oppLeft, hostSeen, joinTimer} (v56)
+  gamePool: [],     // Games tab pool: state.vocab entries with a usable word + meaning, one per word (v57)
+  gameQuiz: null,   // meaning quiz {rounds: [{entry, options}], idx, score} (v57)
+  gameCards: { order: [], idx: 0, flipped: false }, // flashcard deck (v57)
+  gameMatch: null,  // match pairs {deck, flipped, matched, moves, startedAt, done} (v57)
+  gameClock: null,  // beat the clock {score, attempted, left, timer, current} (v57)
   mastery: { words: {}, passages: {}, oral: {} },  // per-word / per-passage / per-topic spaced-repetition records
   passages: [],     // unified list {id, num, group, title, text}
   sbc: null,        // built-in Oral Partner bank {topics: [...], starters: {...}}
@@ -592,6 +597,7 @@ function initTabs() {
     if (b.dataset.tab !== "type") stopRainMusic();
     if (b.dataset.tab !== "verb") stopVerbClock(true);
     if (b.dataset.tab !== "verb") leaveVersusRoom();
+    if (b.dataset.tab !== "game") stopGameClock(true);
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".tabpage").forEach((x) => x.classList.toggle("active", x.id === "tab-" + b.dataset.tab));
     if (b.dataset.tab === "progress") { renderProgress(); loadLeaderboard().then(() => { if ($("tab-progress").classList.contains("active")) renderProgress(); }); }
@@ -601,6 +607,7 @@ function initTabs() {
     if (b.dataset.tab === "cloze") renderClozeList();
     if (b.dataset.tab === "math") renderMathList();
     if (b.dataset.tab === "verb") renderVerbTab();
+    if (b.dataset.tab === "game") renderGameTab();
   });
 }
 
@@ -3620,6 +3627,7 @@ function sessionLabel(x) {
   if (x.kind === "oral") return "Oral Partner — " + (x.topicTitle || "") + " (" + (x.mode || "mock") + ")";
   if (x.kind === "math") return (x.game || "Maths");
   if (x.kind === "verb") return (x.game || "Verb Tense quiz");
+  if (x.kind === "game") return "Games — " + (x.game || "Meaning Quiz");
   return x.kind || "Practice";
 }
 function sessionResult(x) {
@@ -3633,6 +3641,7 @@ function sessionResult(x) {
     (x.aiSbcMark != null ? " · AI " + x.aiSbcMark + "/25" : "");
   if (x.kind === "math") return (x.score || 0) + "/" + (x.total || 0) + " parts correct";
   if (x.kind === "verb") return (x.score || 0) + "/" + (x.total || 0) + " correct";
+  if (x.kind === "game") return (x.score || 0) + "/" + (x.total || 0) + " correct";
   return "";
 }
 
@@ -5193,6 +5202,345 @@ function leaveVersusRoom() {
   versusResetUI();
 }
 
+/* ---------------- games tab (v57) ---------------- */
+/* The Verb Tense game formats, played with meanings instead of verb
+   forms. Words come from the established vocabulary (content/vocab.json
+   — Stellar, spelling and cloze words); Maths is not used. No versus
+   mode here in this version — the four games are solo. */
+function gameWords() {
+  // One entry per word (first wins — a few words, e.g. "initially",
+  // appear twice with different meanings) and only entries with a
+  // usable word and meaning. 676 entries in vocab.json, all with a
+  // meaning, so the pool is 670 after the word dedupe.
+  const seen = new Set();
+  const pool = [];
+  for (const w of state.vocab || []) {
+    const word = String(w.word || "").trim();
+    const meaning = String(w.meaning || "").trim();
+    if (!word || !meaning) continue;
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    pool.push({ word, meaning });
+  }
+  return pool;
+}
+function gameMeaningKey(meaning) {
+  return String(meaning || "").trim().toLowerCase();
+}
+function gameBuildOptions(correctMeaning, allMeanings) {
+  // 4 options: the right meaning plus 3 distractors, each a different
+  // meaning from the right one and from each other. A few meanings are
+  // shared by several words ("character traits describing personality"
+  // is the meaning of 6 words), so distractors are filtered on the
+  // normalised meaning, not on the word.
+  const want = gameMeaningKey(correctMeaning);
+  const distinct = [];
+  const seen = new Set([want]);
+  for (const m of shuffle(allMeanings.slice())) {
+    const k = gameMeaningKey(m);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    distinct.push(m);
+  }
+  return shuffle([correctMeaning].concat(distinct.slice(0, 3)));
+}
+function gameCardsMatch(a, b) {
+  return !!(a && b && a.entryIdx === b.entryIdx && a.kind !== b.kind);
+}
+function gameMatchDeck(entries, count) {
+  // 8 words + their 8 meanings, shuffled face-down. The 8 entries must
+  // have distinct words and distinct meanings, or two cards could be
+  // matched two ways (a few meanings are shared by several words).
+  const pool = entries.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const picked = [];
+  const seenWords = new Set();
+  const seenMeanings = new Set();
+  for (const e of pool) {
+    if (picked.length >= count) break;
+    const wk = String(e.word).trim().toLowerCase();
+    const mk = gameMeaningKey(e.meaning);
+    if (seenWords.has(wk) || seenMeanings.has(mk)) continue;
+    seenWords.add(wk);
+    seenMeanings.add(mk);
+    picked.push(e);
+  }
+  const deck = [];
+  picked.forEach((e) => {
+    const idx = entries.indexOf(e);
+    deck.push({ entryIdx: idx, kind: "word", text: e.word });
+    deck.push({ entryIdx: idx, kind: "meaning", text: e.meaning });
+  });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+function initGame() {
+  $("gameMatchStartBtn").addEventListener("click", startGameMatch);
+  $("gameQuizStartBtn").addEventListener("click", startGameQuiz);
+  $("gameQuizNextBtn").addEventListener("click", nextGameQuiz);
+  $("gameCard").addEventListener("click", flipGameCard);
+  $("gameCard").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipGameCard(); } });
+  $("gamePrevBtn").addEventListener("click", () => stepGameCard(-1));
+  $("gameNextBtn").addEventListener("click", () => stepGameCard(1));
+  $("gameShuffleBtn").addEventListener("click", shuffleGameCards);
+  $("gameKnowBtn").addEventListener("click", () => stepGameCard(1));
+  $("gameLearningBtn").addEventListener("click", () => stepGameCard(1));
+  $("gameClockStartBtn").addEventListener("click", startGameClock);
+}
+function renderGameTab() {
+  if (!state.gamePool.length) state.gamePool = gameWords();
+  if (!state.gameCards.order.length && state.gamePool.length) {
+    state.gameCards.order = state.gamePool.map((_, i) => i);
+    state.gameCards.idx = 0;
+    state.gameCards.flipped = false;
+  }
+  renderGameCard();
+}
+
+/* --- Games: match pairs --- */
+function startGameMatch() {
+  state.gameMatch = { deck: gameMatchDeck(state.gamePool, 8), flipped: [], matched: [], moves: 0, lock: false, startedAt: null, done: false };
+  $("gameMatchStartBtn").textContent = "Deal again";
+  $("gameMatchStatus").textContent = "Tap two cards to find a word and its meaning.";
+  renderGameMatch();
+}
+function renderGameMatch() {
+  const m = state.gameMatch;
+  const grid = $("gameMatchGrid");
+  if (!m || !grid) return;
+  grid.innerHTML = "";
+  m.deck.forEach((card, i) => {
+    const b = document.createElement("button");
+    const isUp = m.flipped.indexOf(i) !== -1 || m.matched.indexOf(i) !== -1;
+    const isMatched = m.matched.indexOf(i) !== -1;
+    b.className = "game-match-card" + (isUp ? " flipped" : "") + (isMatched ? " matched" : "");
+    b.textContent = isUp ? card.text : "?";
+    b.addEventListener("click", () => flipGameMatch(i));
+    grid.appendChild(b);
+  });
+}
+function flipGameMatch(i) {
+  const m = state.gameMatch;
+  if (!m || m.done || m.lock) return;
+  if (m.flipped.indexOf(i) !== -1 || m.matched.indexOf(i) !== -1) return;
+  if (m.startedAt === null) m.startedAt = Date.now();
+  m.flipped.push(i);
+  renderGameMatch();
+  if (m.flipped.length < 2) return;
+  m.moves++;
+  const [a, b] = m.flipped;
+  if (gameCardsMatch(m.deck[a], m.deck[b])) {
+    m.matched.push(a, b);
+    m.flipped = [];
+    if (m.matched.length === m.deck.length) {
+      m.done = true;
+      const secs = Math.round((Date.now() - m.startedAt) / 1000);
+      $("gameMatchStatus").textContent = "All matched! 🎉 " + m.moves + " moves, " + secs + " seconds. Study only — no points saved.";
+    } else {
+      $("gameMatchStatus").textContent = "That's a match! " + (m.matched.length / 2) + " of 8 pairs found.";
+    }
+    renderGameMatch();
+    return;
+  }
+  m.lock = true;
+  $("gameMatchStatus").textContent = "Not a pair — watch them flip back.";
+  setTimeout(() => {
+    m.flipped = [];
+    m.lock = false;
+    renderGameMatch();
+  }, 800);
+}
+
+/* --- Games: meaning quiz --- */
+function startGameQuiz() {
+  const pool = state.gamePool.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const allMeanings = state.gamePool.map((e) => e.meaning);
+  const rounds = pool.slice(0, 10).map((entry) => ({
+    entry,
+    options: gameBuildOptions(entry.meaning, allMeanings),
+  }));
+  state.gameQuiz = { rounds, idx: 0, score: 0 };
+  $("gameQuiz").classList.remove("hidden");
+  $("gameQuizStartBtn").textContent = "Play again";
+  renderGameQuizRound();
+}
+function renderGameQuizRound() {
+  const qz = state.gameQuiz;
+  if (!qz) return;
+  const round = qz.rounds[qz.idx];
+  $("gameQuizRound").textContent = "Round " + (qz.idx + 1) + " of " + qz.rounds.length + " · Score so far: " + qz.score;
+  $("gameQuizWord").textContent = round.entry.word;
+  const host = $("gameQuizOptions");
+  host.innerHTML = "";
+  round.options.forEach((opt) => {
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = opt;
+    b.addEventListener("click", () => checkGameQuiz(opt, b));
+    host.appendChild(b);
+  });
+  $("gameQuizResult").innerHTML = "";
+  $("gameQuizNextBtn").classList.add("hidden");
+}
+function checkGameQuiz(opt, btn) {
+  const qz = state.gameQuiz;
+  if (!qz) return;
+  const round = qz.rounds[qz.idx];
+  const ok = gameMeaningKey(opt) === gameMeaningKey(round.entry.meaning);
+  if (ok) qz.score++;
+  Array.from(document.querySelectorAll("#gameQuizOptions .btn")).forEach((b) => {
+    b.disabled = true;
+    if (gameMeaningKey(b.textContent) === gameMeaningKey(round.entry.meaning)) b.classList.add("primary");
+    else if (b === btn) b.style.opacity = "0.5";
+  });
+  $("gameQuizResult").innerHTML = ok
+    ? "<p>✅ Correct! <b>" + esc(round.entry.word) + "</b> means “" + esc(round.entry.meaning) + "”.</p>"
+    : "<p>❌ Not quite — <b>" + esc(round.entry.word) + "</b> means “" + esc(round.entry.meaning) + "”.</p>";
+  const next = $("gameQuizNextBtn");
+  next.classList.remove("hidden");
+  next.textContent = qz.idx + 1 >= qz.rounds.length ? "See my mark" : "Next";
+  next.focus();
+}
+function nextGameQuiz() {
+  const qz = state.gameQuiz;
+  if (!qz) return;
+  qz.idx++;
+  if (qz.idx >= qz.rounds.length) {
+    $("gameQuizRound").textContent = "Finished!";
+    $("gameQuizWord").textContent = "";
+    $("gameQuizOptions").innerHTML = "";
+    $("gameQuizNextBtn").classList.add("hidden");
+    $("gameQuizResult").innerHTML = "<p><b>You scored " + qz.score + " / " + qz.rounds.length + ".</b> " +
+      (qz.score === qz.rounds.length ? "Perfect — every meaning right! 🎉" : "Have another go — or flip through the flashcards first.") + "</p>";
+    saveSession({ kind: "game", game: "Meaning Quiz", score: qz.score, total: qz.rounds.length }).catch(() => {});
+    return;
+  }
+  renderGameQuizRound();
+}
+
+/* --- Games: flashcards --- */
+function gameCardEntry() {
+  if (!state.gameCards.order.length || !state.gamePool.length) return null;
+  return state.gamePool[state.gameCards.order[state.gameCards.idx % state.gameCards.order.length]];
+}
+function renderGameCard() {
+  const e = gameCardEntry();
+  const front = $("gameCardFront");
+  const back = $("gameCardBack");
+  if (!e) { front.textContent = "Loading words…"; back.classList.add("hidden"); $("gameCardPos").textContent = ""; return; }
+  front.innerHTML = "<b>" + esc(e.word) + "</b>";
+  back.innerHTML = "<div class=\"game-meaning\"><b>" + esc(e.word) + "</b><br>" + esc(e.meaning) + "</div>";
+  front.classList.toggle("hidden", state.gameCards.flipped);
+  back.classList.toggle("hidden", !state.gameCards.flipped);
+  $("gameCardPos").textContent = "Card " + (state.gameCards.idx % state.gameCards.order.length + 1) +
+    " of " + state.gameCards.order.length + (state.gameCards.flipped ? " — showing the meaning" : "");
+}
+function flipGameCard() {
+  if (!gameCardEntry()) return;
+  state.gameCards.flipped = !state.gameCards.flipped;
+  renderGameCard();
+}
+function stepGameCard(dir) {
+  if (!state.gameCards.order.length) return;
+  state.gameCards.idx = (state.gameCards.idx + dir + state.gameCards.order.length) % state.gameCards.order.length;
+  state.gameCards.flipped = false;
+  renderGameCard();
+}
+function shuffleGameCards() {
+  const order = state.gameCards.order.slice();
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  state.gameCards.order = order;
+  state.gameCards.idx = 0;
+  state.gameCards.flipped = false;
+  renderGameCard();
+}
+
+/* --- Games: beat the clock --- */
+/* 60 seconds, one meaning question at a time — the same MCQ style as the
+   quiz. A wrong answer just moves on to the next word. When the clock
+   ends, the session saves {kind: "game", score: correct, total: attempted}. */
+function startGameClock() {
+  stopGameClock(false);
+  state.gameClock = { score: 0, attempted: 0, left: 60, timer: null, current: null };
+  $("gameClock").classList.remove("hidden");
+  $("gameClockStartBtn").textContent = "Start again";
+  $("gameClockTime").textContent = "60s";
+  $("gameClockScore").textContent = "";
+  $("gameClockResult").innerHTML = "";
+  nextGameClock();
+  state.gameClock.timer = setInterval(() => {
+    const c = state.gameClock;
+    if (!c) return;
+    c.left--;
+    $("gameClockTime").textContent = Math.max(c.left, 0) + "s";
+    if (c.left <= 0) endGameClock();
+  }, 1000);
+}
+function nextGameClock() {
+  const c = state.gameClock;
+  if (!c) return;
+  const entry = state.gamePool[Math.floor(Math.random() * state.gamePool.length)];
+  const options = gameBuildOptions(entry.meaning, state.gamePool.map((e) => e.meaning));
+  c.current = { entry, options };
+  $("gameClockWord").textContent = entry.word;
+  const host = $("gameClockOptions");
+  host.innerHTML = "";
+  options.forEach((opt) => {
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = opt;
+    b.addEventListener("click", () => checkGameClock(opt));
+    host.appendChild(b);
+  });
+}
+function checkGameClock(opt) {
+  const c = state.gameClock;
+  if (!c || c.left <= 0 || !c.current) return;
+  const ok = gameMeaningKey(opt) === gameMeaningKey(c.current.entry.meaning);
+  c.attempted++;
+  if (ok) c.score++;
+  $("gameClockScore").textContent = "✓ " + c.score + " correct · " + c.attempted + " tried";
+  $("gameClockResult").innerHTML = ok
+    ? "<p>✅ <b>" + esc(c.current.entry.word) + "</b> means “" + esc(c.current.entry.meaning) + "”.</p>"
+    : "<p>❌ <b>" + esc(c.current.entry.word) + "</b> means “" + esc(c.current.entry.meaning) + "”.</p>";
+  nextGameClock();
+}
+function endGameClock() {
+  const c = state.gameClock;
+  if (!c) return;
+  if (c.timer) { clearInterval(c.timer); c.timer = null; }
+  c.left = 0;
+  $("gameClockTime").textContent = "0s";
+  $("gameClockResult").innerHTML = "<p><b>Time's up! You got " + c.score + " right out of " +
+    c.attempted + " tried.</b> " + (c.attempted === 0 ? "Tap Start again to have a go." : "Play again to beat it!") + "</p>";
+  if (c.attempted > 0) {
+    saveSession({ kind: "game", game: "Beat the Clock", score: c.score, total: c.attempted }).catch(() => {});
+  }
+}
+function stopGameClock(save) {
+  const c = state.gameClock;
+  if (!c) return;
+  if (c.timer) { clearInterval(c.timer); c.timer = null; }
+  if (save && c.left > 0 && c.attempted > 0) {
+    saveSession({ kind: "game", game: "Beat the Clock", score: c.score, total: c.attempted }).catch(() => {});
+  }
+  state.gameClock = null;
+}
+
 /* ---------------- init ---------------- */
 async function init() {
   initTabs();
@@ -5201,6 +5549,7 @@ async function init() {
   initCloze();
   initMath();
   initVerb();
+  initGame();
   initType();
   initWords();
   initOral();

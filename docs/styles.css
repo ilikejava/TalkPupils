@@ -63,6 +63,8 @@ body {
 .tabs button[data-tab="cloze"].active { background: #14b8a6; border-color: #14b8a6; color: #fff; }
 .tabs button[data-tab="verb"] { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; }
 .tabs button[data-tab="verb"].active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.tabs button[data-tab="game"] { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.tabs button[data-tab="game"].active { background: #f59e0b; border-color: #f59e0b; color: #fff; }
 .tabs button[data-tab="settings"].active { background: #64748b; border-color: #64748b; color: #fff; }
 /* Each tab's page carries a matching coloured top edge on its cards. */
 #tab-read .card { border-top: 4px solid #0ea5e9; }
@@ -72,6 +74,7 @@ body {
 #tab-progress .card { border-top: 4px solid #ec4899; }
 #tab-cloze .card { border-top: 4px solid #14b8a6; }
 #tab-verb .card { border-top: 4px solid #4f46e5; }
+#tab-game .card { border-top: 4px solid #f59e0b; }
 #tab-settings .card { border-top: 4px solid #64748b; }
 main { padding: 12px; max-width: 980px; margin: 0 auto; }
 .tabpage { display: none; }
@@ -423,6 +426,15 @@ input.cloze-blank { width: 140px; }
 
 /* Beat the Clock (v55) */
 .verb-clock-time { font-size: 22px; font-weight: 700; color: #4f46e5; }
+
+/* Games tab (v57) — same game formats as Verb Tense, in amber. */
+.game-card { border: 2px solid #f59e0b; border-radius: 12px; background: #fffbeb; min-height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; cursor: pointer; font-size: 22px; margin: 8px 0; }
+.game-card .game-meaning { font-size: 17px; line-height: 1.8; }
+.game-match-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.game-match-card { border: 2px solid #f59e0b; border-radius: 8px; background: #fef3c7; color: #92400e; font-size: 15px; font-weight: 700; min-height: 52px; cursor: pointer; padding: 6px 4px; }
+.game-match-card.flipped { background: #fff; color: #1e293b; }
+.game-match-card.matched { background: #dcfce7; border-color: #22c55e; color: #166534; cursor: default; }
+.game-clock-time { font-size: 22px; font-weight: 700; color: #f59e0b; }
 
 /* Versus (v56) — big tap targets for iPad, a live scoreboard for two players. */
 .versus-big { min-height: 48px; font-size: 17px; padding: 10px 18px; }
