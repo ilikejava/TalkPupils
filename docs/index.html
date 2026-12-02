@@ -83,6 +83,7 @@
   <button data-tab="read" class="active">Read Aloud</button>
   <button data-tab="cloze">Cloze</button>
   <button data-tab="math">Maths</button>
+  <button data-tab="verb">Verb Tense</button>
   <button data-tab="type">Typing Quest</button>
   <button data-tab="words">Words</button>
   <button data-tab="oral">Oral Partner</button>
@@ -192,6 +193,61 @@
         <button id="mathAgainBtn" class="btn hidden">Try again</button>
       </div>
       <div id="mathResult" class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- ============ VERB TENSE ============ -->
+  <section id="tab-verb" class="tabpage">
+    <div class="card">
+      <h2>Verb Tense</h2>
+      <p class="muted">Irregular verbs — the 98 verbs from the book (pp. 197–200). Study the table, then try the quiz or the flashcards.</p>
+      <div class="row">
+        <input id="verbSearch" type="text" placeholder="Search any form — e.g. swam" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="verb-table-wrap">
+        <table class="verb-table">
+          <thead><tr><th>Base Form</th><th>Third Person Singular</th><th>Present Participle</th><th>Simple Past</th><th>Past Participle</th></tr></thead>
+          <tbody id="verbTableBody"></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="verbCount"></p>
+    </div>
+    <div class="card">
+      <h2>Fill the missing form</h2>
+      <p class="muted">10 rounds. Each round shows a base verb — type the form asked for. Where the book gives two forms (burnt / burned), either one counts.</p>
+      <div class="row">
+        <button id="verbQuizStartBtn" class="btn primary">Start quiz</button>
+      </div>
+      <div id="verbQuiz" class="hidden">
+        <p id="verbQuizRound" class="muted"></p>
+        <p>Base verb: <b id="verbQuizBase"></b></p>
+        <p>Give the <b id="verbQuizForm"></b>:</p>
+        <div class="row">
+          <input id="verbQuizInput" type="text" class="cloze-blank" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="verbQuizCheckBtn" class="btn primary">Check</button>
+          <button id="verbQuizNextBtn" class="btn hidden">Next</button>
+        </div>
+        <div id="verbQuizResult" class="feedback"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Flashcards</h2>
+      <p class="muted">Tap the card to flip it and see all five forms. Study only — no points are saved for flashcards.</p>
+      <div id="verbCard" class="verb-card" tabindex="0">
+        <div id="verbCardFront"></div>
+        <div id="verbCardBack" class="hidden"></div>
+      </div>
+      <p class="muted small">Tap the card to flip it.</p>
+      <div class="row">
+        <button id="verbPrevBtn" class="btn">← Previous</button>
+        <button id="verbNextBtn" class="btn">Next →</button>
+        <button id="verbShuffleBtn" class="btn">Shuffle</button>
+      </div>
+      <div class="row">
+        <button id="verbKnowBtn" class="btn">✓ Know it</button>
+        <button id="verbLearningBtn" class="btn">Still learning</button>
+      </div>
+      <p class="muted small" id="verbCardPos"></p>
     </div>
   </section>
 
@@ -527,9 +583,9 @@
 <footer class="muted small" id="siteFooter">
   All pupil data is saved in your TalkPupils account (Supabase) — sign in on any device to see the same pupils and progress. Works best in Google Chrome — microphone and speech need Chrome.
 </footer>
-<p class="muted small" id="appVersion">TalkPupils web · v54</p>
+<p class="muted small" id="appVersion">TalkPupils web · v55</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>

@@ -475,6 +475,9 @@ const state = {
   math: [],        // P5 maths questions [{id, number, title, marks, text, parts:[{label, prompt, answer, display, unit, working, pupil, pupilCorrect}]}] (v54)
   mathCurrent: null,
   mathRetryDone: [], // question ids cleared from the retry list by a fully-correct retry (v54)
+  verbs: [],        // irregular verbs [{base, third, ing, past, participle}] (v55)
+  verbQuiz: null,   // {rounds: [{verb, form}], idx, score} (v55)
+  verbCards: { order: [], idx: 0, flipped: false }, // flashcard deck (v55)
   mastery: { words: {}, passages: {}, oral: {} },  // per-word / per-passage / per-topic spaced-repetition records
   passages: [],     // unified list {id, num, group, title, text}
   sbc: null,        // built-in Oral Partner bank {topics: [...], starters: {...}}
@@ -591,6 +594,7 @@ function initTabs() {
     if (b.dataset.tab === "words") renderQuestCard();
     if (b.dataset.tab === "cloze") renderClozeList();
     if (b.dataset.tab === "math") renderMathList();
+    if (b.dataset.tab === "verb") renderVerbTab();
   });
 }
 
@@ -3609,6 +3613,7 @@ function sessionLabel(x) {
   if (x.kind === "grammar") return "Grammar quiz — " + (x.passageTitle || "");
   if (x.kind === "oral") return "Oral Partner — " + (x.topicTitle || "") + " (" + (x.mode || "mock") + ")";
   if (x.kind === "math") return (x.game || "Maths");
+  if (x.kind === "verb") return (x.game || "Verb Tense quiz");
   return x.kind || "Practice";
 }
 function sessionResult(x) {
@@ -3621,6 +3626,7 @@ function sessionResult(x) {
     (x.answers ? " · " + x.answers.map((a) => (a.score != null ? a.score : "—") + "/5").join(", ") : "") +
     (x.aiSbcMark != null ? " · AI " + x.aiSbcMark + "/25" : "");
   if (x.kind === "math") return (x.score || 0) + "/" + (x.total || 0) + " parts correct";
+  if (x.kind === "verb") return (x.score || 0) + "/" + (x.total || 0) + " correct";
   return "";
 }
 
@@ -4294,6 +4300,183 @@ function checkMath() {
   saveSession({ kind: "math", game: "Maths — Q" + q.number, passageTitle: q.title, score: correct, total: q.parts.length }).catch(() => {});
 }
 
+/* ---------------- verb tense (v55) ---------------- */
+/* Irregular verbs from the book (pp. 197-200): 98 verbs, 5 forms each.
+   Study table + "Fill the missing form" quiz (10 rounds, typed answer,
+   a key with '/' takes either variant) + flashcards (study only — no
+   score is saved for flashcards, so they never touch points). */
+const VERB_FORMS = [
+  { key: "third", label: "Third Person Singular" },
+  { key: "ing", label: "Present Participle (-ing)" },
+  { key: "past", label: "Simple Past" },
+  { key: "participle", label: "Past Participle" },
+];
+function verbAnswerOk(key, answer) {
+  // Trim + case-insensitive; a key with '/' takes either variant
+  // ("burnt/burned" passes on "burnt" or "burned").
+  const got = String(answer || "").trim().toLowerCase();
+  if (!got) return false;
+  return String(key).split("/").some((v) => v.trim().toLowerCase() === got);
+}
+function verbFormLabel(key) {
+  const f = VERB_FORMS.find((x) => x.key === key);
+  return f ? f.label : key;
+}
+function verbDisplay(key) {
+  // "burnt/burned" reads better as "burnt / burned".
+  return String(key).split("/").join(" / ");
+}
+function initVerb() {
+  $("verbSearch").addEventListener("input", renderVerbTable);
+  $("verbQuizStartBtn").addEventListener("click", startVerbQuiz);
+  $("verbQuizCheckBtn").addEventListener("click", checkVerbQuiz);
+  $("verbQuizNextBtn").addEventListener("click", nextVerbQuiz);
+  $("verbQuizInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { if (!$("verbQuizNextBtn").classList.contains("hidden")) nextVerbQuiz(); else checkVerbQuiz(); } });
+  $("verbCard").addEventListener("click", flipVerbCard);
+  $("verbCard").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipVerbCard(); } });
+  $("verbPrevBtn").addEventListener("click", () => stepVerbCard(-1));
+  $("verbNextBtn").addEventListener("click", () => stepVerbCard(1));
+  $("verbShuffleBtn").addEventListener("click", shuffleVerbCards);
+  $("verbKnowBtn").addEventListener("click", () => stepVerbCard(1));
+  $("verbLearningBtn").addEventListener("click", () => stepVerbCard(1));
+}
+function renderVerbTab() {
+  renderVerbTable();
+  if (!state.verbCards.order.length && state.verbs.length) {
+    state.verbCards.order = state.verbs.map((_, i) => i);
+    state.verbCards.idx = 0;
+    state.verbCards.flipped = false;
+  }
+  renderVerbCard();
+}
+function renderVerbTable() {
+  const body = $("verbTableBody");
+  if (!body) return;
+  const q = ($("verbSearch").value || "").trim().toLowerCase();
+  const rows = state.verbs.filter((v) => !q ||
+    [v.base, v.third, v.ing, v.past, v.participle].some((f) => String(f).toLowerCase().indexOf(q) !== -1));
+  body.innerHTML = rows.map((v) =>
+    "<tr><td><b>" + esc(v.base) + "</b></td><td>" + esc(v.third) + "</td><td>" + esc(v.ing) +
+    "</td><td>" + esc(v.past) + "</td><td>" + esc(v.participle) + "</td></tr>").join("");
+  $("verbCount").textContent = rows.length === state.verbs.length
+    ? state.verbs.length + " verbs"
+    : rows.length + " of " + state.verbs.length + " verbs";
+}
+function startVerbQuiz() {
+  const pool = state.verbs.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const rounds = pool.slice(0, 10).map((verb) => ({
+    verb,
+    form: VERB_FORMS[Math.floor(Math.random() * VERB_FORMS.length)].key,
+  }));
+  state.verbQuiz = { rounds, idx: 0, score: 0 };
+  $("verbQuiz").classList.remove("hidden");
+  $("verbQuizStartBtn").textContent = "Play again";
+  renderVerbQuizRound();
+}
+function renderVerbQuizRound() {
+  const qz = state.verbQuiz;
+  if (!qz) return;
+  const round = qz.rounds[qz.idx];
+  $("verbQuizRound").textContent = "Round " + (qz.idx + 1) + " of " + qz.rounds.length + " · Score so far: " + qz.score;
+  $("verbQuizBase").textContent = round.verb.base;
+  $("verbQuizForm").textContent = verbFormLabel(round.form);
+  const inp = $("verbQuizInput");
+  inp.value = "";
+  inp.disabled = false;
+  inp.classList.remove("right", "wrong");
+  $("verbQuizResult").innerHTML = "";
+  $("verbQuizCheckBtn").classList.remove("hidden");
+  $("verbQuizNextBtn").classList.add("hidden");
+  inp.focus();
+}
+function checkVerbQuiz() {
+  const qz = state.verbQuiz;
+  if (!qz) return;
+  const round = qz.rounds[qz.idx];
+  const key = round.verb[round.form];
+  const inp = $("verbQuizInput");
+  const ok = verbAnswerOk(key, inp.value);
+  if (ok) qz.score++;
+  inp.classList.toggle("right", ok);
+  inp.classList.toggle("wrong", !ok);
+  inp.disabled = true;
+  $("verbQuizResult").innerHTML = ok
+    ? "<p>✅ Correct! <b>" + esc(round.verb.base) + "</b> → <b>" + esc(verbDisplay(key)) + "</b>.</p>"
+    : "<p>❌ Not quite — the " + esc(verbFormLabel(round.form).toLowerCase()) + " of <b>" +
+      esc(round.verb.base) + "</b> is <b>" + esc(verbDisplay(key)) + "</b>.</p>";
+  $("verbQuizCheckBtn").classList.add("hidden");
+  const next = $("verbQuizNextBtn");
+  next.classList.remove("hidden");
+  next.textContent = qz.idx + 1 >= qz.rounds.length ? "See my mark" : "Next";
+  next.focus();
+}
+function nextVerbQuiz() {
+  const qz = state.verbQuiz;
+  if (!qz) return;
+  qz.idx++;
+  if (qz.idx >= qz.rounds.length) {
+    $("verbQuizRound").textContent = "Finished!";
+    $("verbQuizBase").textContent = "";
+    $("verbQuizForm").textContent = "";
+    $("verbQuizInput").value = "";
+    $("verbQuizInput").disabled = true;
+    $("verbQuizCheckBtn").classList.add("hidden");
+    $("verbQuizNextBtn").classList.add("hidden");
+    $("verbQuizResult").innerHTML = "<p><b>You scored " + qz.score + " / " + qz.rounds.length + ".</b> " +
+      (qz.score === qz.rounds.length ? "Perfect — every form right! 🎉" : "Have another look at the table above, then play again.") + "</p>";
+    saveSession({ kind: "verb", game: "Verb Tense quiz", score: qz.score, total: qz.rounds.length }).catch(() => {});
+    return;
+  }
+  renderVerbQuizRound();
+}
+function verbCardVerb() {
+  if (!state.verbCards.order.length || !state.verbs.length) return null;
+  return state.verbs[state.verbCards.order[state.verbCards.idx % state.verbCards.order.length]];
+}
+function renderVerbCard() {
+  const v = verbCardVerb();
+  const front = $("verbCardFront");
+  const back = $("verbCardBack");
+  if (!v) { front.textContent = "Loading verbs…"; back.classList.add("hidden"); $("verbCardPos").textContent = ""; return; }
+  front.innerHTML = "<b>" + esc(v.base) + "</b>";
+  back.innerHTML = "<div class=\"verb-forms\">" +
+    "<b>" + esc(v.base) + "</b><br>" +
+    "Third person: " + esc(v.third) + "<br>" +
+    "Present participle: " + esc(v.ing) + "<br>" +
+    "Simple past: " + esc(v.past) + "<br>" +
+    "Past participle: " + esc(v.participle) + "</div>";
+  front.classList.toggle("hidden", state.verbCards.flipped);
+  back.classList.toggle("hidden", !state.verbCards.flipped);
+  $("verbCardPos").textContent = "Card " + (state.verbCards.idx % state.verbCards.order.length + 1) +
+    " of " + state.verbCards.order.length + (state.verbCards.flipped ? " — showing all five forms" : "");
+}
+function flipVerbCard() {
+  if (!verbCardVerb()) return;
+  state.verbCards.flipped = !state.verbCards.flipped;
+  renderVerbCard();
+}
+function stepVerbCard(dir) {
+  if (!state.verbCards.order.length) return;
+  state.verbCards.idx = (state.verbCards.idx + dir + state.verbCards.order.length) % state.verbCards.order.length;
+  state.verbCards.flipped = false;
+  renderVerbCard();
+}
+function shuffleVerbCards() {
+  const order = state.verbCards.order.slice();
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  state.verbCards.order = order;
+  state.verbCards.idx = 0;
+  state.verbCards.flipped = false;
+  renderVerbCard();
+}
+
 /* ---------------- init ---------------- */
 async function init() {
   initTabs();
@@ -4301,13 +4484,14 @@ async function init() {
   initRead();
   initCloze();
   initMath();
+  initVerb();
   initType();
   initWords();
   initOral();
   initSettings();
   initBackup();
   try {
-    const [oracle, builtin, vocab, marking, grammarData, customVocab, clozeData, mathData] = await Promise.all([
+    const [oracle, builtin, vocab, marking, grammarData, customVocab, clozeData, mathData, verbsData] = await Promise.all([
       fetch("content/oracle_passages.json").then((r) => r.json()),
       fetch("content/built_in_passages.json").then((r) => r.json()),
       fetch("content/vocab.json").then((r) => r.json()),
@@ -4316,6 +4500,7 @@ async function init() {
       apiGet("/api/custom-vocab"),
       fetch("content/cloze.json").then((r) => r.json()),
       fetch("content/math.json").then((r) => r.json()),
+      fetch("content/verbs.json").then((r) => r.json()),
     ]);
     state.oracle = oracle;
     state.builtin = builtin;
@@ -4323,6 +4508,7 @@ async function init() {
     state.grammar = grammarData;
     state.cloze = clozeData;
     state.math = mathData;
+    state.verbs = verbsData.verbs || [];
     state.customVocab = customVocab.customVocab || [];
     state.markingDefault = marking.trim();
     // vocab entries are {word, unit, category, meaning}; add unit names
@@ -4335,6 +4521,7 @@ async function init() {
     renderQuestCard();
     renderClozeList();
     renderMathList();
+    renderVerbTab();
     const [settings, customs, aiCfg] = await Promise.all([
       apiGet("/api/settings/marking"),
       apiGet("/api/custom-passages"),
