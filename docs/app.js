@@ -483,6 +483,7 @@ const state = {
   verbClock: null,  // beat the clock {score, attempted, left, timer, current} (v55)
   versus: null,   // versus game {code, role, channel, phase, rounds, idx, score, startedAt, finishedAt, saved, oppName, oppVid, oppScore, oppCorrect, oppRound, oppDone, oppMs, oppPresent, oppLeft, hostSeen, joinTimer} (v56)
   gamePool: [],     // Games tab pool: state.vocab entries with a usable word + meaning, one per word (v57)
+  gameContent: "verbs", // Games tab switcher: "verbs" or "words" — Verbs is the default (v58)
   gameQuiz: null,   // meaning quiz {rounds: [{entry, options}], idx, score} (v57)
   gameCards: { order: [], idx: 0, flipped: false }, // flashcard deck (v57)
   gameMatch: null,  // match pairs {deck, flipped, matched, moves, startedAt, done} (v57)
@@ -595,9 +596,10 @@ function initTabs() {
     const b = e.target.closest("button[data-tab]");
     if (!b) return;
     if (b.dataset.tab !== "type") stopRainMusic();
-    if (b.dataset.tab !== "verb") stopVerbClock(true);
-    if (b.dataset.tab !== "verb") leaveVersusRoom();
-    if (b.dataset.tab !== "game") stopGameClock(true);
+    // v58: the games live in the Games tab now, so leaving it stops
+    // everything running — either clock, or a versus room. Leaving the
+    // Verb Tense tab stops nothing (it is only the study table now).
+    if (b.dataset.tab !== "game") { stopVerbClock(true); leaveVersusRoom(); stopGameClock(true); }
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".tabpage").forEach((x) => x.classList.toggle("active", x.id === "tab-" + b.dataset.tab));
     if (b.dataset.tab === "progress") { renderProgress(); loadLeaderboard().then(() => { if ($("tab-progress").classList.contains("active")) renderProgress(); }); }
@@ -4378,23 +4380,9 @@ function initVerb() {
   });
 }
 function renderVerbTab() {
+  // v58: the Verb Tense tab is only the study table now — the games
+  // (and the two-player guest-note check) moved to the Games tab.
   renderVerbTable();
-  // Versus needs two signed-in pupils, one on each device — guests see
-  // the sign-in note instead of the room controls.
-  const versusOk = !guestMode && !!currentProfile();
-  $("versusGuestNote").classList.toggle("hidden", versusOk);
-  $("versusControls").classList.toggle("hidden", !versusOk);
-  if (!versusOk) {
-    $("versusGuestNote").textContent = guestMode
-      ? "Sign in to play against each other — versus needs two signed-in pupils, one on each device."
-      : "Add a pupil profile first (top right) to play against each other.";
-  }
-  if (!state.verbCards.order.length && state.verbs.length) {
-    state.verbCards.order = state.verbs.map((_, i) => i);
-    state.verbCards.idx = 0;
-    state.verbCards.flipped = false;
-  }
-  renderVerbCard();
 }
 function renderVerbTable() {
   const body = $("verbTableBody");
@@ -5282,6 +5270,8 @@ function gameMatchDeck(entries, count) {
   return deck;
 }
 function initGame() {
+  $("gameContentVerbsBtn").addEventListener("click", () => setGameContent("verbs"));
+  $("gameContentWordsBtn").addEventListener("click", () => setGameContent("words"));
   $("gameMatchStartBtn").addEventListener("click", startGameMatch);
   $("gameQuizStartBtn").addEventListener("click", startGameQuiz);
   $("gameQuizNextBtn").addEventListener("click", nextGameQuiz);
@@ -5295,6 +5285,32 @@ function initGame() {
   $("gameClockStartBtn").addEventListener("click", startGameClock);
 }
 function renderGameTab() {
+  // Content switcher (v58): Verbs is the default; Words shows the word
+  // games. The verb games moved here from the Verb Tense tab, unchanged.
+  const content = state.gameContent || "verbs";
+  $("gameVerbs").classList.toggle("hidden", content !== "verbs");
+  $("gameWords").classList.toggle("hidden", content !== "words");
+  $("gameContentVerbsBtn").classList.toggle("active", content === "verbs");
+  $("gameContentWordsBtn").classList.toggle("active", content === "words");
+  if (content === "verbs") {
+    // Versus needs two signed-in pupils, one on each device — guests see
+    // the sign-in note instead of the room controls.
+    const versusOk = !guestMode && !!currentProfile();
+    $("versusGuestNote").classList.toggle("hidden", versusOk);
+    $("versusControls").classList.toggle("hidden", !versusOk);
+    if (!versusOk) {
+      $("versusGuestNote").textContent = guestMode
+        ? "Sign in to play against each other — versus needs two signed-in pupils, one on each device."
+        : "Add a pupil profile first (top right) to play against each other.";
+    }
+    if (!state.verbCards.order.length && state.verbs.length) {
+      state.verbCards.order = state.verbs.map((_, i) => i);
+      state.verbCards.idx = 0;
+      state.verbCards.flipped = false;
+    }
+    renderVerbCard();
+    return;
+  }
   if (!state.gamePool.length) state.gamePool = gameWords();
   if (!state.gameCards.order.length && state.gamePool.length) {
     state.gameCards.order = state.gamePool.map((_, i) => i);
@@ -5302,6 +5318,16 @@ function renderGameTab() {
     state.gameCards.flipped = false;
   }
   renderGameCard();
+}
+// Games tab content switcher (v58): switching starts a new game —
+// anything running (either clock, or a versus room) is stopped first.
+function setGameContent(content) {
+  if (state.gameContent === content) return;
+  stopVerbClock(true);
+  stopGameClock(true);
+  leaveVersusRoom();
+  state.gameContent = content;
+  renderGameTab();
 }
 
 /* --- Games: match pairs --- */

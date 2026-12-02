@@ -435,6 +435,9 @@ input.cloze-blank { width: 140px; }
 .game-match-card.flipped { background: #fff; color: #1e293b; }
 .game-match-card.matched { background: #dcfce7; border-color: #22c55e; color: #166534; cursor: default; }
 .game-clock-time { font-size: 22px; font-weight: 700; color: #f59e0b; }
+/* Games tab content switcher (v58) — Verbs / Words. */
+.game-switcher { display: flex; gap: 8px; flex-wrap: wrap; }
+.game-switcher .btn.active { background: #f59e0b; border-color: #f59e0b; color: #fff; }
 
 /* Versus (v56) — big tap targets for iPad, a live scoreboard for two players. */
 .versus-big { min-height: 48px; font-size: 17px; padding: 10px 18px; }

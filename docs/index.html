@@ -201,7 +201,7 @@
   <section id="tab-verb" class="tabpage">
     <div class="card">
       <h2>Verb Tense</h2>
-      <p class="muted">Irregular verbs — the 98 verbs from the book (pp. 197–200). Study the table, then play the games below.</p>
+      <p class="muted">Irregular verbs — the 98 verbs from the book (pp. 197–200). Study the table here — the games live in the Games tab.</p>
       <div class="row">
         <input id="verbSearch" type="text" placeholder="Search any form — e.g. swam" autocomplete="off" autocapitalize="off" spellcheck="false">
       </div>
@@ -213,6 +213,22 @@
       </div>
       <p class="muted small" id="verbCount"></p>
     </div>
+  </section>
+
+  <!-- ============ GAMES ============ -->
+  <section id="tab-game" class="tabpage">
+    <div class="card">
+      <h2>Games</h2>
+      <p class="muted">All the games in one place. Pick what to play with — <b>Verbs</b> (the 98 irregular verbs: quiz, flashcards, match pairs, sentence fixer, beat the clock, play against each other, and the printable family cards) or <b>Words</b> (the words already in TalkPupils — Stellar vocabulary, spelling words and cloze words: match the word to its meaning, meaning quiz, flashcards, beat the clock).</p>
+    </div>
+    <div class="card game-switcher-card">
+      <div class="row game-switcher">
+        <button id="gameContentVerbsBtn" class="btn">Verbs</button>
+        <button id="gameContentWordsBtn" class="btn">Words</button>
+      </div>
+      <p class="muted small">Switching starts a new game — anything running stops first.</p>
+    </div>
+    <div id="gameVerbs" class="hidden">
     <div class="card">
       <h2>Fill the missing form</h2>
       <p class="muted">10 rounds. Each round shows a base verb — type the form asked for. Where the book gives two forms (burnt / burned), either one counts.</p>
@@ -340,14 +356,8 @@
       </div>
     </div>
     <div id="verbPrintArea"></div>
-  </section>
-
-  <!-- ============ GAMES ============ -->
-  <section id="tab-game" class="tabpage">
-    <div class="card">
-      <h2>Games</h2>
-      <p class="muted">Word games using the words already in TalkPupils — Stellar vocabulary, spelling words and cloze words. Same games as Verb Tense, played with meanings instead of verb forms.</p>
     </div>
+    <div id="gameWords">
     <div class="card">
       <h2>Match Pairs</h2>
       <p class="muted">8 words and their 8 meanings, shuffled face-down. Tap two cards — a correct word ↔ meaning match stays face-up. Study only — no points are saved.</p>
@@ -405,6 +415,7 @@
         <div id="gameClockOptions" class="row"></div>
         <div id="gameClockResult" class="feedback"></div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -740,9 +751,9 @@
 <footer class="muted small" id="siteFooter">
   All pupil data is saved in your TalkPupils account (Supabase) — sign in on any device to see the same pupils and progress. Works best in Google Chrome — microphone and speech need Chrome.
 </footer>
-<p class="muted small" id="appVersion">TalkPupils web · v57</p>
+<p class="muted small" id="appVersion">TalkPupils web · v58</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="app.js?v=57"></script>
+<script src="app.js?v=58"></script>
 </body>
 </html>
