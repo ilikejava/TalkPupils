@@ -231,6 +231,45 @@
       </div>
     </div>
     <div class="card">
+      <h2>Play against each other 🤝</h2>
+      <p class="muted">Two players, two devices, the same 10 questions. One player creates a room and tells the other the code; the other joins with it. Each answer updates both scores live. Most right answers wins — a tie goes to the faster player. If one player leaves, the other can finish on their own and the result still counts.</p>
+      <p class="muted" id="versusGuestNote">Sign in to play against each other — versus needs two signed-in pupils, one on each device.</p>
+      <div id="versusControls" class="hidden">
+        <div class="row" id="versusSetup">
+          <button id="versusCreateBtn" class="btn primary versus-big">Create a room</button>
+          <input id="versusJoinCode" type="text" placeholder="Room code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button id="versusJoinBtn" class="btn primary versus-big">Join a room</button>
+        </div>
+        <p id="versusStatus" class="muted"></p>
+        <div id="versusLobby" class="hidden">
+          <p>Room code: <b id="versusCode" class="versus-code"></b></p>
+          <p id="versusOpp" class="muted"></p>
+          <div class="row">
+            <button id="versusStartBtn" class="btn primary versus-big" disabled>Start the game</button>
+            <button id="versusLeaveBtn" class="btn">Leave room</button>
+          </div>
+        </div>
+        <div id="versusGame" class="hidden">
+          <div class="versus-score">
+            <div><b id="versusMeName"></b><br><span id="versusMeScore"></span></div>
+            <div><b id="versusOppName"></b><br><span id="versusOppScore"></span></div>
+          </div>
+          <p id="versusRound" class="muted"></p>
+          <p>Base verb: <b id="versusBase"></b></p>
+          <p>Give the <b id="versusForm"></b>:</p>
+          <div class="row">
+            <input id="versusInput" type="text" class="cloze-blank" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <button id="versusCheckBtn" class="btn primary">Check</button>
+            <button id="versusNextBtn" class="btn hidden">Next</button>
+          </div>
+          <div id="versusResult" class="feedback"></div>
+          <p id="versusNote" class="muted small"></p>
+          <div class="row"><button id="versusLeaveBtn2" class="btn">Leave room</button></div>
+        </div>
+        <div id="versusEnd" class="hidden"></div>
+      </div>
+    </div>
+    <div class="card">
       <h2>Flashcards</h2>
       <p class="muted">Tap the card to flip it and see all five forms. Study only — no points are saved for flashcards.</p>
       <div id="verbCard" class="verb-card" tabindex="0">
@@ -634,9 +673,9 @@
 <footer class="muted small" id="siteFooter">
   All pupil data is saved in your TalkPupils account (Supabase) — sign in on any device to see the same pupils and progress. Works best in Google Chrome — microphone and speech need Chrome.
 </footer>
-<p class="muted small" id="appVersion">TalkPupils web · v55</p>
+<p class="muted small" id="appVersion">TalkPupils web · v56</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="app.js?v=55"></script>
+<script src="app.js?v=56"></script>
 </body>
 </html>

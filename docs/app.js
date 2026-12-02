@@ -481,6 +481,7 @@ const state = {
   verbMatch: null,  // match pairs {deck, flipped, matched, moves, startedAt, done} (v55)
   verbFixer: null,  // sentence fixer {items, idx, score} (v55)
   verbClock: null,  // beat the clock {score, attempted, left, timer, current} (v55)
+  versus: null,   // versus game {code, role, channel, phase, rounds, idx, score, startedAt, finishedAt, saved, oppName, oppVid, oppScore, oppCorrect, oppRound, oppDone, oppMs, oppPresent, oppLeft, hostSeen, joinTimer} (v56)
   mastery: { words: {}, passages: {}, oral: {} },  // per-word / per-passage / per-topic spaced-repetition records
   passages: [],     // unified list {id, num, group, title, text}
   sbc: null,        // built-in Oral Partner bank {topics: [...], starters: {...}}
@@ -590,6 +591,7 @@ function initTabs() {
     if (!b) return;
     if (b.dataset.tab !== "type") stopRainMusic();
     if (b.dataset.tab !== "verb") stopVerbClock(true);
+    if (b.dataset.tab !== "verb") leaveVersusRoom();
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".tabpage").forEach((x) => x.classList.toggle("active", x.id === "tab-" + b.dataset.tab));
     if (b.dataset.tab === "progress") { renderProgress(); loadLeaderboard().then(() => { if ($("tab-progress").classList.contains("active")) renderProgress(); }); }
@@ -4350,9 +4352,34 @@ function initVerb() {
   $("verbClockCheckBtn").addEventListener("click", checkVerbClock);
   $("verbClockInput").addEventListener("keydown", (e) => { if (e.key === "Enter") checkVerbClock(); });
   $("verbPrintBtn").addEventListener("click", printVerbCards);
+  $("versusCreateBtn").addEventListener("click", createVersusRoom);
+  $("versusJoinBtn").addEventListener("click", joinVersusRoom);
+  $("versusJoinCode").addEventListener("keydown", (e) => { if (e.key === "Enter") joinVersusRoom(); });
+  $("versusStartBtn").addEventListener("click", versusStartGame);
+  $("versusLeaveBtn").addEventListener("click", leaveVersusRoom);
+  $("versusLeaveBtn2").addEventListener("click", leaveVersusRoom);
+  $("versusCheckBtn").addEventListener("click", versusCheck);
+  $("versusNextBtn").addEventListener("click", versusNext);
+  $("versusInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { if (!$("versusNextBtn").classList.contains("hidden")) versusNext(); else versusCheck(); } });
+  // Closing the tab or the browser mid-game counts as leaving the room —
+  // the other player is told through presence, so they can finish alone.
+  window.addEventListener("beforeunload", () => {
+    const vs = state.versus;
+    if (vs && vs.channel) { try { vs.channel.send({ type: "broadcast", event: "leave", payload: { name: versusMe(), vid: VERSUS_CLIENT_ID } }); } catch (e) {} }
+  });
 }
 function renderVerbTab() {
   renderVerbTable();
+  // Versus needs two signed-in pupils, one on each device — guests see
+  // the sign-in note instead of the room controls.
+  const versusOk = !guestMode && !!currentProfile();
+  $("versusGuestNote").classList.toggle("hidden", versusOk);
+  $("versusControls").classList.toggle("hidden", !versusOk);
+  if (!versusOk) {
+    $("versusGuestNote").textContent = guestMode
+      ? "Sign in to play against each other — versus needs two signed-in pupils, one on each device."
+      : "Add a pupil profile first (top right) to play against each other.";
+  }
   if (!state.verbCards.order.length && state.verbs.length) {
     state.verbCards.order = state.verbs.map((_, i) => i);
     state.verbCards.idx = 0;
@@ -4751,6 +4778,419 @@ function printVerbCards() {
       "<div class=\"verb-print-forms\">" + esc(v.third) + " · " + esc(v.ing) + "<br>" +
       esc(v.past) + " · " + esc(v.participle) + "</div></div>").join("") + "</div>";
   window.print();
+}
+
+/* ---------------- verb tense: versus (v56) ---------------- */
+/* Two players, two devices, the same 10 quiz questions. One player
+   creates a room (a 4-letter code), the other joins with it. Both
+   answer on their own device; each answer is broadcast over a
+   Supabase Realtime channel, so each device shows both scores live.
+   Most right answers wins; a tie goes to the faster player. If one
+   player leaves, the other can finish on their own and the result
+   still saves. No new database tables — broadcast and presence only,
+   so there is no schema change and nothing to run in Supabase. */
+const VERSUS_CLIENT_ID = "v-" + Math.random().toString(36).slice(2, 10);
+function versusSeedFromCode(code) {
+  // FNV-1a hash of the room code — the same code always seeds the
+  // same 10 questions on both devices.
+  let h = 2166136261 >>> 0;
+  for (const ch of String(code || "").toUpperCase()) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h >>> 0;
+}
+function versusRng(seed) {
+  // mulberry32 — a small deterministic PRNG from the room-code seed.
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function versusRounds(code, verbs) {
+  const rand = versusRng(versusSeedFromCode(code));
+  const pool = verbs.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool.slice(0, 10).map((verb) => ({
+    verb,
+    form: VERB_FORMS[Math.floor(rand() * VERB_FORMS.length)].key,
+  }));
+}
+function versusRoomCode() {
+  // 4 letters, no I, L or O (too easy to misread on a small screen).
+  const letters = "ABCDEFGHJKMNPQRSTUVWXYZ";
+  let c = "";
+  for (let i = 0; i < 4; i++) c += letters[Math.floor(Math.random() * letters.length)];
+  return c;
+}
+function versusWinner(me, opp) {
+  // me / opp: {correct, ms} — ms is null until that player finishes.
+  // Nothing is decided until both have finished: a running score can
+  // still be caught. Returns "me", "opp", "tie", or null.
+  if (me.correct == null || opp.correct == null) return null;
+  if (me.ms == null || opp.ms == null) return null;
+  if (me.correct !== opp.correct) return me.correct > opp.correct ? "me" : "opp";
+  if (me.ms === opp.ms) return "tie";
+  return me.ms < opp.ms ? "me" : "opp";
+}
+function versusMe() {
+  const p = currentProfile();
+  return p ? p.name : "You";
+}
+function versusSetStatus(html) { const el = $("versusStatus"); if (el) el.innerHTML = html || ""; }
+function versusNote(html) { const el = $("versusNote"); if (el) el.innerHTML = html || ""; }
+function versusNewRoom(code, role) {
+  return { code, role, channel: null, phase: "lobby",
+    rounds: [], idx: 0, score: 0, startedAt: 0, finishedAt: 0, saved: false,
+    oppName: "", oppVid: "", oppScore: 0, oppCorrect: 0, oppRound: 1,
+    oppDone: false, oppMs: null, oppPresent: false, oppLeft: false,
+    hostSeen: false, joinTimer: null };
+}
+function versusResetUI() {
+  // Back to the create / join controls; hide lobby, game and result.
+  $("versusSetup").classList.remove("hidden");
+  $("versusLobby").classList.add("hidden");
+  $("versusGame").classList.add("hidden");
+  $("versusEnd").classList.add("hidden");
+  $("versusEnd").innerHTML = "";
+  $("versusStatus").innerHTML = "";
+  $("versusJoinCode").value = "";
+}
+function versusShowLobby() {
+  $("versusSetup").classList.add("hidden");
+  $("versusLobby").classList.remove("hidden");
+  $("versusGame").classList.add("hidden");
+  $("versusEnd").classList.add("hidden");
+  $("versusCode").textContent = state.versus.code;
+  versusRenderLobby();
+}
+function versusRenderLobby() {
+  const vs = state.versus;
+  if (!vs) return;
+  if (vs.role === "host") {
+    $("versusOpp").textContent = vs.oppPresent && vs.oppName
+      ? vs.oppName + " is in the room. Tap Start when you are both ready."
+      : "Waiting for the other player to join… Tell them the room code above.";
+  } else {
+    $("versusOpp").textContent = vs.hostSeen || vs.oppPresent
+      ? "Joined! Waiting for " + (vs.oppName || "the host") + " to start the game…"
+      : "Joining…";
+  }
+  $("versusStartBtn").classList.toggle("hidden", vs.role !== "host");
+  $("versusStartBtn").disabled = !(vs.role === "host" && vs.oppPresent);
+}
+function versusRenderScore() {
+  const vs = state.versus;
+  if (!vs) return;
+  $("versusMeName").textContent = versusMe() + " (you)";
+  $("versusMeScore").textContent = vs.score + " / 10 · round " + Math.min(vs.idx + 1, 10) + " of 10";
+  $("versusOppName").textContent = vs.oppName || "Other player";
+  $("versusOppScore").textContent = vs.oppDone
+    ? vs.oppScore + " / 10 · finished"
+    : vs.oppScore + " / 10 · round " + Math.min(vs.oppRound || 1, 10) + " of 10";
+}
+function versusSend(type, payload) {
+  const vs = state.versus;
+  if (!vs || !vs.channel) return;
+  try { vs.channel.send({ type: "broadcast", event: type, payload: payload || {} }).catch(() => {}); } catch (e) {}
+}
+function versusOthersPresent() {
+  const vs = state.versus;
+  if (!vs || !vs.channel) return [];
+  const out = [];
+  try {
+    const st = vs.channel.presenceState();
+    for (const key of Object.keys(st)) {
+      for (const p of st[key]) {
+        if (p && p.vid && p.vid !== VERSUS_CLIENT_ID) out.push(p);
+      }
+    }
+  } catch (e) {}
+  return out;
+}
+function versusSyncPresence() {
+  const vs = state.versus;
+  if (!vs || !vs.channel) return;
+  const others = versusOthersPresent();
+  const was = vs.oppPresent;
+  vs.oppPresent = others.length > 0;
+  if (vs.oppPresent) {
+    const o = others[0];
+    if (o.name) vs.oppName = o.name;
+    if (o.vid) vs.oppVid = o.vid;
+    if (vs.role === "joiner" && o.role === "host") vs.hostSeen = true;
+  }
+  if (!vs.oppPresent && was && vs.phase === "playing" && !vs.oppDone && !vs.oppLeft) {
+    // The other player vanished mid-game (closed the iPad, lost signal).
+    vs.oppLeft = true;
+    versusNote("⚠️ " + esc(vs.oppName || "The other player") + " left the room — finish on your own, your result still counts.");
+    versusRenderScore();
+  }
+  if (vs.phase === "lobby") versusRenderLobby();
+}
+function versusSubscribe(code, role) {
+  const vs = state.versus;
+  if (!sbClient) {
+    versusSetStatus("Could not connect — the sign-in library did not load. Check your connection and reload.");
+    leaveVersusRoom();
+    return;
+  }
+  vs.channel = sbClient.channel("versus-" + code);
+  vs.channel
+    .on("broadcast", { event: "join" }, (m) => versusOnJoin(m.payload || {}))
+    .on("broadcast", { event: "welcome" }, (m) => versusOnWelcome(m.payload || {}))
+    .on("broadcast", { event: "start" }, (m) => versusOnStart(m.payload || {}))
+    .on("broadcast", { event: "answer" }, (m) => versusOnAnswer(m.payload || {}))
+    .on("broadcast", { event: "finish" }, (m) => versusOnFinish(m.payload || {}))
+    .on("broadcast", { event: "leave" }, (m) => versusOnLeave(m.payload || {}))
+    .on("presence", { event: "sync" }, () => versusSyncPresence())
+    .subscribe((status) => {
+      if (state.versus !== vs) return;
+      if (status === "SUBSCRIBED") {
+        try { vs.channel.track({ name: versusMe(), vid: VERSUS_CLIENT_ID, role }).catch(() => {}); } catch (e) {}
+        versusShowLobby();
+        if (role === "joiner") {
+          versusSend("join", { name: versusMe(), vid: VERSUS_CLIENT_ID });
+          vs.joinTimer = setTimeout(() => {
+            if (state.versus === vs && vs.phase === "lobby" && !vs.hostSeen) {
+              versusSetStatus("No room with that code answered — check the letters and try again.");
+              leaveVersusRoom();
+            }
+          }, 8000);
+        }
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        versusSetStatus("Could not connect to the room — check the internet and try again.");
+        leaveVersusRoom();
+      }
+    });
+}
+function createVersusRoom() {
+  if (!currentProfile()) { alert("Add a pupil profile first (top right)."); return; }
+  leaveVersusRoom();
+  const code = versusRoomCode();
+  state.versus = versusNewRoom(code, "host");
+  versusSetStatus("Making room " + code + "…");
+  versusSubscribe(code, "host");
+}
+function joinVersusRoom() {
+  if (!currentProfile()) { alert("Add a pupil profile first (top right)."); return; }
+  const code = ($("versusJoinCode").value || "").trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) { versusSetStatus("Type the 4-letter room code first."); return; }
+  leaveVersusRoom();
+  state.versus = versusNewRoom(code, "joiner");
+  versusSetStatus("Joining room " + code + "…");
+  versusSubscribe(code, "joiner");
+}
+function versusStartGame() {
+  const vs = state.versus;
+  if (!vs || vs.role !== "host" || vs.phase !== "lobby" || !vs.oppPresent) return;
+  if (!state.verbs.length) { versusSetStatus("The verbs have not loaded yet — check your connection and reload."); return; }
+  versusSend("start", { name: versusMe(), vid: VERSUS_CLIENT_ID });
+  versusBeginGame();
+}
+function versusBeginGame() {
+  const vs = state.versus;
+  if (!vs || !state.verbs.length) return;
+  vs.rounds = versusRounds(vs.code, state.verbs);
+  vs.idx = 0;
+  vs.score = 0;
+  vs.phase = "playing";
+  vs.startedAt = Date.now();
+  vs.finishedAt = 0;
+  vs.saved = false;
+  vs.oppScore = 0; vs.oppCorrect = 0; vs.oppRound = 1; vs.oppDone = false; vs.oppMs = null;
+  $("versusLobby").classList.add("hidden");
+  $("versusGame").classList.remove("hidden");
+  $("versusEnd").classList.add("hidden");
+  $("versusNote").innerHTML = "";
+  versusRenderScore();
+  versusRenderRound();
+}
+function versusRenderRound() {
+  const vs = state.versus;
+  if (!vs || vs.phase !== "playing") return;
+  const round = vs.rounds[vs.idx];
+  $("versusRound").textContent = "Round " + (vs.idx + 1) + " of " + vs.rounds.length;
+  $("versusBase").textContent = round.verb.base;
+  $("versusForm").textContent = verbFormLabel(round.form);
+  const inp = $("versusInput");
+  inp.value = "";
+  inp.disabled = false;
+  inp.classList.remove("right", "wrong");
+  $("versusResult").innerHTML = "";
+  $("versusCheckBtn").classList.remove("hidden");
+  $("versusNextBtn").classList.add("hidden");
+  inp.focus();
+}
+function versusCheck() {
+  const vs = state.versus;
+  if (!vs || vs.phase !== "playing") return;
+  const round = vs.rounds[vs.idx];
+  const key = round.verb[round.form];
+  const inp = $("versusInput");
+  const ok = verbAnswerOk(key, inp.value);
+  if (ok) vs.score++;
+  inp.classList.toggle("right", ok);
+  inp.classList.toggle("wrong", !ok);
+  inp.disabled = true;
+  $("versusResult").innerHTML = ok
+    ? "<p>✅ Correct! <b>" + esc(round.verb.base) + "</b> → <b>" + esc(verbDisplay(key)) + "</b>.</p>"
+    : "<p>❌ Not quite — the " + esc(verbFormLabel(round.form).toLowerCase()) + " of <b>" +
+      esc(round.verb.base) + "</b> is <b>" + esc(verbDisplay(key)) + "</b>.</p>";
+  versusSend("answer", { name: versusMe(), vid: VERSUS_CLIENT_ID, idx: vs.idx, correct: vs.score, score: vs.score });
+  versusRenderScore();
+  $("versusCheckBtn").classList.add("hidden");
+  const next = $("versusNextBtn");
+  next.classList.remove("hidden");
+  next.textContent = vs.idx + 1 >= vs.rounds.length ? "See my mark" : "Next";
+  next.focus();
+}
+function versusNext() {
+  const vs = state.versus;
+  if (!vs || vs.phase !== "playing") return;
+  vs.idx++;
+  if (vs.idx >= vs.rounds.length) { versusFinish(); return; }
+  versusRenderRound();
+}
+function versusFinish() {
+  const vs = state.versus;
+  if (!vs) return;
+  vs.phase = "done";
+  vs.finishedAt = Date.now();
+  const ms = vs.finishedAt - vs.startedAt;
+  versusSend("finish", { name: versusMe(), vid: VERSUS_CLIENT_ID, score: vs.score, ms });
+  if (!vs.saved) {
+    vs.saved = true;
+    saveSession({ kind: "verb", game: "Versus", score: vs.score, total: vs.rounds.length, opponent: vs.oppName || null }).catch(() => {});
+  }
+  $("versusRound").textContent = "Finished!";
+  $("versusBase").textContent = "";
+  $("versusForm").textContent = "";
+  $("versusInput").value = "";
+  $("versusInput").disabled = true;
+  $("versusCheckBtn").classList.add("hidden");
+  $("versusNextBtn").classList.add("hidden");
+  $("versusResult").innerHTML = "<p><b>You scored " + vs.score + " / " + vs.rounds.length + ".</b></p>";
+  versusMaybeEnd();
+}
+function versusMaybeEnd() {
+  const vs = state.versus;
+  if (!vs || vs.phase !== "done") return;
+  if (!vs.oppDone && !vs.oppLeft) {
+    $("versusResult").innerHTML += "<p class=\"muted\">Waiting for " + esc(vs.oppName || "the other player") + " to finish…</p>";
+    return;
+  }
+  versusShowEnd();
+}
+function versusShowEnd() {
+  const vs = state.versus;
+  if (!vs) return;
+  const meMs = vs.finishedAt - vs.startedAt;
+  const meSecs = (meMs / 1000).toFixed(1);
+  let line = "";
+  if (vs.oppLeft && !vs.oppDone) {
+    line = "<b>You win!</b> " + esc(vs.oppName || "The other player") + " left the room, so finishing counts as the win. 🎉";
+  } else {
+    const w = versusWinner({ correct: vs.score, ms: meMs }, { correct: vs.oppCorrect, ms: vs.oppMs });
+    if (w === "me") line = "<b>You win! 🎉</b>";
+    else if (w === "opp") line = "<b>" + esc(vs.oppName || "The other player") + " wins!</b>";
+    else if (w === "tie") line = "<b>Exactly tied — same score, same time!</b>";
+  }
+  const oppMs = vs.oppMs == null ? "—" : (vs.oppMs / 1000).toFixed(1) + "s";
+  $("versusEnd").innerHTML = "<p>" + line + "</p>" +
+    "<p><b>" + esc(versusMe()) + " (you): " + vs.score + " / 10 in " + meSecs + "s</b><br>" +
+    "<b>" + esc(vs.oppName || "Other player") + ": " + vs.oppScore + " / 10 in " + oppMs + "</b></p>" +
+    "<p class=\"muted\">Both results are saved like a solo quiz, so they count in Progress and points.</p>" +
+    "<div class=\"row\"><button id=\"versusAgainBtn\" class=\"btn primary\">Leave room</button></div>";
+  $("versusEnd").classList.remove("hidden");
+  $("versusAgainBtn").addEventListener("click", leaveVersusRoom);
+}
+function versusOnJoin(p) {
+  const vs = state.versus;
+  if (!vs || vs.role !== "host") return;
+  if (p.name) { vs.oppName = p.name; vs.oppPresent = true; }
+  if (p.vid) vs.oppVid = p.vid;
+  versusSend("welcome", { name: versusMe(), vid: VERSUS_CLIENT_ID, started: vs.phase !== "lobby" });
+  if (vs.phase === "lobby") versusRenderLobby();
+}
+function versusOnWelcome(p) {
+  const vs = state.versus;
+  if (!vs || vs.role !== "joiner") return;
+  if (p.started) {
+    versusSetStatus("That game already started — ask the host to make a new room.");
+    leaveVersusRoom();
+    return;
+  }
+  if (vs.joinTimer) { clearTimeout(vs.joinTimer); vs.joinTimer = null; }
+  vs.hostSeen = true;
+  if (p.name) { vs.oppName = p.name; vs.oppPresent = true; }
+  if (p.vid) vs.oppVid = p.vid;
+  versusSetStatus("Joined room " + vs.code + " — waiting for " + esc(vs.oppName || "the host") + " to start…");
+  versusRenderLobby();
+}
+function versusOnStart(p) {
+  const vs = state.versus;
+  if (!vs || vs.role !== "joiner" || vs.phase !== "lobby") return;
+  if (p && p.name) vs.oppName = p.name;
+  versusBeginGame();
+}
+function versusOnAnswer(p) {
+  const vs = state.versus;
+  if (!vs || vs.phase !== "playing") return;
+  if (p.vid) vs.oppVid = p.vid;
+  if (typeof p.correct === "number") vs.oppCorrect = p.correct;
+  if (typeof p.score === "number") vs.oppScore = p.score;
+  if (typeof p.idx === "number") vs.oppRound = p.idx + 1;
+  if (p.name) vs.oppName = p.name;
+  versusRenderScore();
+}
+function versusOnFinish(p) {
+  const vs = state.versus;
+  if (!vs) return;
+  vs.oppDone = true;
+  if (p.vid) vs.oppVid = p.vid;
+  if (typeof p.score === "number") { vs.oppScore = p.score; vs.oppCorrect = p.score; }
+  if (typeof p.ms === "number") vs.oppMs = p.ms;
+  if (p.name) vs.oppName = p.name;
+  versusRenderScore();
+  versusMaybeEnd();
+}
+function versusOnLeave(p) {
+  const vs = state.versus;
+  if (!vs) return;
+  // Only the opponent's leave counts — a rejected second joiner
+  // sends a leave too, and it must not end the real game.
+  if (p.vid && vs.oppVid && p.vid !== vs.oppVid) return;
+  if (p.name) vs.oppName = p.name;
+  vs.oppLeft = true;
+  if (vs.phase === "lobby") {
+    versusSetStatus(esc(vs.oppName || "The other player") + " left the room.");
+    vs.oppPresent = false;
+    versusRenderLobby();
+    return;
+  }
+  if (vs.phase === "playing" && !vs.oppDone) {
+    versusNote("⚠️ " + esc(vs.oppName || "The other player") + " left the room — finish on your own, your result still counts.");
+  }
+  versusRenderScore();
+  versusMaybeEnd();
+}
+function leaveVersusRoom() {
+  const vs = state.versus;
+  if (!vs) return;
+  if (vs.joinTimer) { clearTimeout(vs.joinTimer); vs.joinTimer = null; }
+  if (vs.channel) {
+    versusSend("leave", { name: versusMe(), vid: VERSUS_CLIENT_ID });
+    try { vs.channel.unsubscribe(); } catch (e) {}
+  }
+  state.versus = null;
+  versusResetUI();
 }
 
 /* ---------------- init ---------------- */
