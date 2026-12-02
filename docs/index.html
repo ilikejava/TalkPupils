@@ -85,7 +85,6 @@
   <button data-tab="math">Maths</button>
   <button data-tab="verb">Verb Tense</button>
   <button data-tab="game">Games</button>
-  <button data-tab="type">Typing Quest</button>
   <button data-tab="words">Words</button>
   <button data-tab="oral">Oral Partner</button>
   <button data-tab="progress">Progress</button>
@@ -219,12 +218,13 @@
   <section id="tab-game" class="tabpage">
     <div class="card">
       <h2>Games</h2>
-      <p class="muted">All the games in one place. Pick what to play with — <b>Verbs</b> (the 98 irregular verbs: quiz, flashcards, match pairs, sentence fixer, beat the clock, play against each other, and the printable family cards) or <b>Words</b> (the words already in TalkPupils — Stellar vocabulary, spelling words and cloze words: match the word to its meaning, meaning quiz, flashcards, beat the clock).</p>
+      <p class="muted">All the games in one place. Pick what to play with — <b>Verbs</b> (the 98 irregular verbs: quiz, flashcards, match pairs, sentence fixer, beat the clock, play against each other, and the printable family cards) or <b>Words</b> (the words already in TalkPupils — Stellar vocabulary, spelling words and cloze words: match the word to its meaning, meaning quiz, flashcards, beat the clock), or <b>Typing</b> (Sentence Race, Word Rain and Listen &amp; Spell, using the same passages and vocabulary as reading).</p>
     </div>
     <div class="card game-switcher-card">
       <div class="row game-switcher">
         <button id="gameContentVerbsBtn" class="btn">Verbs</button>
         <button id="gameContentWordsBtn" class="btn">Words</button>
+        <button id="gameContentTypingBtn" class="btn">Typing</button>
       </div>
       <p class="muted small">Switching starts a new game — anything running stops first.</p>
     </div>
@@ -417,10 +417,7 @@
       </div>
     </div>
     </div>
-  </section>
-
-  <!-- ============ TYPE ============ -->
-  <section id="tab-type" class="tabpage">
+    <div id="gameTyping" class="hidden">
     <div class="card">
       <h2>Typing Quest</h2>
       <div class="row">
@@ -518,6 +515,7 @@
         </div>
         <div id="spellResult" class="hidden"></div>
       </div>
+    </div>
     </div>
   </section>
 
@@ -751,9 +749,9 @@
 <footer class="muted small" id="siteFooter">
   All pupil data is saved in your TalkPupils account (Supabase) — sign in on any device to see the same pupils and progress. Works best in Google Chrome — microphone and speech need Chrome.
 </footer>
-<p class="muted small" id="appVersion">TalkPupils web · v58</p>
+<p class="muted small" id="appVersion">TalkPupils web · v59</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="app.js?v=58"></script>
+<script src="app.js?v=59"></script>
 </body>
 </html>

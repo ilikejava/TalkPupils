@@ -1,4 +1,4 @@
-# TalkPupils — website v58
+# TalkPupils — website v59
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v59: the Typing games move into the Games tab too (WILLIAM's call — after v58 moved the word and verb games, typing follows, so every game lives in one place). The Games switcher gains a third content, Typing (Verbs stays the default); under it, Sentence Race, Word Rain and Listen & Spell, moved out of the Typing Quest tab unchanged — same functions, same element IDs, same session saving (kind "typing", same points rule), so saved scores and Progress history are unaffected. The Typing Quest tab is gone from the sidebar; the tab order is now Read Aloud, Cloze, Maths, Verb Tense, Games, Words, Oral Partner, Progress, Settings. Switching content stops a running typing game first (a Word Rain round is abandoned mid-round and not saved; Listen & Spell speech is stopped), the same as the v58 rule for the clocks and versus; leaving the Games tab does the same. The v40 Word Rain double-start fix and the v37/v38 music behaviour (speed levels 1–6, six tunes + No music, MP3 files if present) are unchanged. No other tab touched. Harness (~/workspace/work/test-v59.mjs).
 
 v58: all games live under the Games tab now (WILLIAM's call — one place to play, instead of games scattered across tabs). The Games tab gains a content switcher at the top — Verbs (the default, the games the kids already know) or Words — with one line saying switching starts a new game. Under Verbs: the quiz, flashcards, match pairs, sentence fixer, beat the clock, versus and the printable family cards, moved out of the Verb Tense tab unchanged (same functions, same element IDs, same session saving — kind "verb" for quiz/fixer/clock/versus, same points rule — so saved scores and Progress history are unaffected). Under Words: the four v57 word games, unchanged. The Verb Tense tab keeps only the study table (98 verbs, 5 columns, search). Switching content stops anything running first (either clock, or a versus room). Typing Quest games (Sentence Race, Word Rain) stay in Typing — they are typing practice, not word games. No other tab touched. Harness (~/workspace/work/test-v58.mjs).
 

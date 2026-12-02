@@ -483,7 +483,7 @@ const state = {
   verbClock: null,  // beat the clock {score, attempted, left, timer, current} (v55)
   versus: null,   // versus game {code, role, channel, phase, rounds, idx, score, startedAt, finishedAt, saved, oppName, oppVid, oppScore, oppCorrect, oppRound, oppDone, oppMs, oppPresent, oppLeft, hostSeen, joinTimer} (v56)
   gamePool: [],     // Games tab pool: state.vocab entries with a usable word + meaning, one per word (v57)
-  gameContent: "verbs", // Games tab switcher: "verbs" or "words" — Verbs is the default (v58)
+  gameContent: "verbs", // Games tab switcher: "verbs", "words" or "typing" — Verbs is the default (v58; Typing added v59)
   gameQuiz: null,   // meaning quiz {rounds: [{entry, options}], idx, score} (v57)
   gameCards: { order: [], idx: 0, flipped: false }, // flashcard deck (v57)
   gameMatch: null,  // match pairs {deck, flipped, matched, moves, startedAt, done} (v57)
@@ -595,11 +595,11 @@ function initTabs() {
   $("tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-tab]");
     if (!b) return;
-    if (b.dataset.tab !== "type") stopRainMusic();
-    // v58: the games live in the Games tab now, so leaving it stops
-    // everything running — either clock, or a versus room. Leaving the
+    // v58/v59: all the games live in the Games tab now, so leaving it
+    // stops everything running — either clock, a versus room, or a
+    // typing game (Word Rain round, Listen & Spell speech). Leaving the
     // Verb Tense tab stops nothing (it is only the study table now).
-    if (b.dataset.tab !== "game") { stopVerbClock(true); leaveVersusRoom(); stopGameClock(true); }
+    if (b.dataset.tab !== "game") { stopVerbClock(true); leaveVersusRoom(); stopGameClock(true); stopTypingGames(); }
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".tabpage").forEach((x) => x.classList.toggle("active", x.id === "tab-" + b.dataset.tab));
     if (b.dataset.tab === "progress") { renderProgress(); loadLeaderboard().then(() => { if ($("tab-progress").classList.contains("active")) renderProgress(); }); }
@@ -2043,16 +2043,7 @@ function rainSubmit() {
 }
 async function endRain() {
   if (!rain.active) return;
-  rain.active = false;
-  stopRainMusic();
-  clearInterval(rain.timer);
-  clearInterval(rain.dropTimer);
-  clearInterval(rain.spawnTimer);
-  rain.timer = rain.dropTimer = rain.spawnTimer = null;
-  $("rainStartBtn").disabled = false;
-  $("rainStartBtn").textContent = "Start Word Rain (60 seconds)";
-  document.querySelectorAll(".rain-word").forEach((el) => el.remove());
-  $("rainArea").classList.add("hidden");
+  stopRainRound();
   const total = rain.caught + rain.missed;
   const accuracy = total ? rain.caught / total * 100 : 0;
   const minutes = Math.max((60 - rain.timeLeft) / 60, 0.05);
@@ -2070,6 +2061,30 @@ async function endRain() {
   const p = passageById($("rainPassageSelect").value);
   await saveSession({ kind: "typing", game: "Word Rain", passageTitle: p.num + " — " + p.title,
     score: rain.score, caught: rain.caught, missed: rain.missed, accuracy: Math.round(accuracy), wpm: Math.round(wpm) });
+}
+
+// Stops a Word Rain round without saving (v59) — used when the pupil
+// switches away mid-round, so an abandoned round never saves a partial
+// result. A round that runs to the end still saves via endRain() above.
+function stopRainRound() {
+  if (!rain.active) return;
+  rain.active = false;
+  stopRainMusic();
+  clearInterval(rain.timer);
+  clearInterval(rain.dropTimer);
+  clearInterval(rain.spawnTimer);
+  rain.timer = rain.dropTimer = rain.spawnTimer = null;
+  document.querySelectorAll(".rain-word").forEach((el) => el.remove());
+  $("rainArea").classList.add("hidden");
+  $("rainStartBtn").disabled = false;
+  $("rainStartBtn").textContent = "Start Word Rain (60 seconds)";
+}
+// Typing games (v59): switching content or leaving the Games tab stops a
+// running Word Rain round (abandoned, not saved) and any Listen & Spell
+// speech. Sentence Race has no timers or music, so nothing to stop.
+function stopTypingGames() {
+  stopRainRound();
+  stopSpeaking();
 }
 
 /* --- Listen & Spell --- */
@@ -5272,6 +5287,7 @@ function gameMatchDeck(entries, count) {
 function initGame() {
   $("gameContentVerbsBtn").addEventListener("click", () => setGameContent("verbs"));
   $("gameContentWordsBtn").addEventListener("click", () => setGameContent("words"));
+  $("gameContentTypingBtn").addEventListener("click", () => setGameContent("typing"));
   $("gameMatchStartBtn").addEventListener("click", startGameMatch);
   $("gameQuizStartBtn").addEventListener("click", startGameQuiz);
   $("gameQuizNextBtn").addEventListener("click", nextGameQuiz);
@@ -5285,13 +5301,17 @@ function initGame() {
   $("gameClockStartBtn").addEventListener("click", startGameClock);
 }
 function renderGameTab() {
-  // Content switcher (v58): Verbs is the default; Words shows the word
-  // games. The verb games moved here from the Verb Tense tab, unchanged.
+  // Content switcher (v58, Typing added v59): Verbs is the default; Words
+  // shows the word games, Typing the typing games (moved here from the
+  // Typing Quest tab, unchanged). Typing games render themselves.
   const content = state.gameContent || "verbs";
   $("gameVerbs").classList.toggle("hidden", content !== "verbs");
   $("gameWords").classList.toggle("hidden", content !== "words");
+  $("gameTyping").classList.toggle("hidden", content !== "typing");
   $("gameContentVerbsBtn").classList.toggle("active", content === "verbs");
   $("gameContentWordsBtn").classList.toggle("active", content === "words");
+  $("gameContentTypingBtn").classList.toggle("active", content === "typing");
+  if (content === "typing") return;
   if (content === "verbs") {
     // Versus needs two signed-in pupils, one on each device — guests see
     // the sign-in note instead of the room controls.
@@ -5326,6 +5346,7 @@ function setGameContent(content) {
   stopVerbClock(true);
   stopGameClock(true);
   leaveVersusRoom();
+  stopTypingGames();
   state.gameContent = content;
   renderGameTab();
 }

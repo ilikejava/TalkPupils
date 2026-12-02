@@ -68,7 +68,7 @@ body {
 .tabs button[data-tab="settings"].active { background: #64748b; border-color: #64748b; color: #fff; }
 /* Each tab's page carries a matching coloured top edge on its cards. */
 #tab-read .card { border-top: 4px solid #0ea5e9; }
-#tab-type .card { border-top: 4px solid #f97316; }
+#gameTyping .card { border-top: 4px solid #f97316; }
 #tab-words .card { border-top: 4px solid #22c55e; }
 #tab-oral .card { border-top: 4px solid #a855f7; }
 #tab-progress .card { border-top: 4px solid #ec4899; }
