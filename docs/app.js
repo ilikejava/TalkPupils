@@ -478,6 +478,9 @@ const state = {
   verbs: [],        // irregular verbs [{base, third, ing, past, participle}] (v55)
   verbQuiz: null,   // {rounds: [{verb, form}], idx, score} (v55)
   verbCards: { order: [], idx: 0, flipped: false }, // flashcard deck (v55)
+  verbMatch: null,  // match pairs {deck, flipped, matched, moves, startedAt, done} (v55)
+  verbFixer: null,  // sentence fixer {items, idx, score} (v55)
+  verbClock: null,  // beat the clock {score, attempted, left, timer, current} (v55)
   mastery: { words: {}, passages: {}, oral: {} },  // per-word / per-passage / per-topic spaced-repetition records
   passages: [],     // unified list {id, num, group, title, text}
   sbc: null,        // built-in Oral Partner bank {topics: [...], starters: {...}}
@@ -586,6 +589,7 @@ function initTabs() {
     const b = e.target.closest("button[data-tab]");
     if (!b) return;
     if (b.dataset.tab !== "type") stopRainMusic();
+    if (b.dataset.tab !== "verb") stopVerbClock(true);
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
     document.querySelectorAll(".tabpage").forEach((x) => x.classList.toggle("active", x.id === "tab-" + b.dataset.tab));
     if (b.dataset.tab === "progress") { renderProgress(); loadLeaderboard().then(() => { if ($("tab-progress").classList.contains("active")) renderProgress(); }); }
@@ -4339,6 +4343,13 @@ function initVerb() {
   $("verbShuffleBtn").addEventListener("click", shuffleVerbCards);
   $("verbKnowBtn").addEventListener("click", () => stepVerbCard(1));
   $("verbLearningBtn").addEventListener("click", () => stepVerbCard(1));
+  $("verbMatchStartBtn").addEventListener("click", startVerbMatch);
+  $("verbFixerStartBtn").addEventListener("click", startVerbFixer);
+  $("verbFixerNextBtn").addEventListener("click", nextVerbFixer);
+  $("verbClockStartBtn").addEventListener("click", startVerbClock);
+  $("verbClockCheckBtn").addEventListener("click", checkVerbClock);
+  $("verbClockInput").addEventListener("keydown", (e) => { if (e.key === "Enter") checkVerbClock(); });
+  $("verbPrintBtn").addEventListener("click", printVerbCards);
 }
 function renderVerbTab() {
   renderVerbTable();
@@ -4475,6 +4486,271 @@ function shuffleVerbCards() {
   state.verbCards.idx = 0;
   state.verbCards.flipped = false;
   renderVerbCard();
+}
+
+/* ---------------- verb tense: match pairs (v55) ---------------- */
+/* 8 base cards + their 8 simple-past cards, shuffled face-down. Tap two:
+   a base ↔ past pair of the same verb stays face-up, a wrong pair flips
+   back. Study only — no session is saved. */
+function verbCardsMatch(a, b) {
+  return !!(a && b && a.verbIdx === b.verbIdx && a.kind !== b.kind);
+}
+function verbMatchDeck(verbs, count) {
+  const pool = verbs.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const deck = [];
+  pool.slice(0, count).forEach((v) => {
+    const idx = verbs.indexOf(v);
+    deck.push({ verbIdx: idx, kind: "base", text: v.base });
+    deck.push({ verbIdx: idx, kind: "past", text: v.past });
+  });
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
+}
+function startVerbMatch() {
+  state.verbMatch = { deck: verbMatchDeck(state.verbs, 8), flipped: [], matched: [], moves: 0, lock: false, startedAt: null, done: false };
+  $("verbMatchStartBtn").textContent = "Deal again";
+  $("verbMatchStatus").textContent = "Tap two cards to find a base verb and its simple past.";
+  renderVerbMatch();
+}
+function renderVerbMatch() {
+  const m = state.verbMatch;
+  const grid = $("verbMatchGrid");
+  if (!m || !grid) return;
+  grid.innerHTML = "";
+  m.deck.forEach((card, i) => {
+    const b = document.createElement("button");
+    const isUp = m.flipped.indexOf(i) !== -1 || m.matched.indexOf(i) !== -1;
+    const isMatched = m.matched.indexOf(i) !== -1;
+    b.className = "verb-match-card" + (isUp ? " flipped" : "") + (isMatched ? " matched" : "");
+    b.textContent = isUp ? card.text : "?";
+    b.addEventListener("click", () => flipVerbMatch(i));
+    grid.appendChild(b);
+  });
+}
+function flipVerbMatch(i) {
+  const m = state.verbMatch;
+  if (!m || m.done || m.lock) return;
+  if (m.flipped.indexOf(i) !== -1 || m.matched.indexOf(i) !== -1) return;
+  if (m.startedAt === null) m.startedAt = Date.now();
+  m.flipped.push(i);
+  renderVerbMatch();
+  if (m.flipped.length < 2) return;
+  m.moves++;
+  const [a, b] = m.flipped;
+  if (verbCardsMatch(m.deck[a], m.deck[b])) {
+    m.matched.push(a, b);
+    m.flipped = [];
+    if (m.matched.length === m.deck.length) {
+      m.done = true;
+      const secs = Math.round((Date.now() - m.startedAt) / 1000);
+      $("verbMatchStatus").textContent = "All matched! 🎉 " + m.moves + " moves, " + secs + " seconds. Study only — no points saved.";
+    } else {
+      $("verbMatchStatus").textContent = "That's a match! " + (m.matched.length / 2) + " of 8 pairs found.";
+    }
+    renderVerbMatch();
+    return;
+  }
+  m.lock = true;
+  $("verbMatchStatus").textContent = "Not a pair — watch them flip back.";
+  setTimeout(() => {
+    m.flipped = [];
+    m.lock = false;
+    renderVerbMatch();
+  }, 800);
+}
+
+/* ---------------- verb tense: sentence fixer (v55) ---------------- */
+/* 20 authored sentences, each with a blank and 3 options, exactly one
+   right. Every answer is a real form from verbs.json, and the time
+   words cue the form: yesterday / last week → simple past, has / have
+   → past participle, every day / always → third person, now / at the
+   moment → present participle. Each game draws 10 of the 20. */
+const VERB_SENTENCES = [
+  { s: "Every morning, Ali ___ to school by bus.", options: ["goes", "went", "gone"], answer: "goes", form: "third", base: "go" },
+  { s: "She ___ a new story every week.", options: ["writes", "wrote", "written"], answer: "writes", form: "third", base: "write" },
+  { s: "My father ___ in the shower every morning.", options: ["sings", "sang", "sung"], answer: "sings", form: "third", base: "sing" },
+  { s: "The baby ___ for ten hours every night.", options: ["sleeps", "slept", "sleeping"], answer: "sleeps", form: "third", base: "sleep" },
+  { s: "He always ___ his homework first.", options: ["does", "did", "done"], answer: "does", form: "third", base: "do" },
+  { s: "Look! The children ___ in the pool now.", options: ["swimming", "swam", "swum"], answer: "swimming", form: "ing", base: "swim" },
+  { s: "Be quiet — the baby ___ at the moment.", options: ["sleeping", "slept", "sleeps"], answer: "sleeping", form: "ing", base: "sleep" },
+  { s: "She ___ a letter right now.", options: ["writing", "wrote", "written"], answer: "writing", form: "ing", base: "write" },
+  { s: "They ___ in the race right now.", options: ["running", "ran", "run"], answer: "running", form: "ing", base: "run" },
+  { s: "I ___ my dinner now.", options: ["eating", "ate", "eaten"], answer: "eating", form: "ing", base: "eat" },
+  { s: "Yesterday, we ___ to the beach.", options: ["went", "goes", "gone"], answer: "went", form: "past", base: "go" },
+  { s: "Last week, she ___ a beautiful picture.", options: ["drew", "draws", "drawn"], answer: "drew", form: "past", base: "draw" },
+  { s: "He ___ the ball and it broke the window yesterday.", options: ["threw", "throws", "thrown"], answer: "threw", form: "past", base: "throw" },
+  { s: "They ___ a new car last month.", options: ["bought", "buys", "buying"], answer: "bought", form: "past", base: "buy" },
+  { s: "The dog ___ all its food yesterday.", options: ["ate", "eats", "eaten"], answer: "ate", form: "past", base: "eat" },
+  { s: "She has ___ her homework already.", options: ["done", "did", "does"], answer: "done", form: "participle", base: "do" },
+  { s: "They have ___ to Japan twice.", options: ["flown", "flew", "flies"], answer: "flown", form: "participle", base: "fly" },
+  { s: "I have ___ my keys again!", options: ["lost", "loses", "losing"], answer: "lost", form: "participle", base: "lose" },
+  { s: "He has ___ the window.", options: ["broken", "broke", "breaks"], answer: "broken", form: "participle", base: "break" },
+  { s: "We have ___ the movie before.", options: ["seen", "saw", "sees"], answer: "seen", form: "participle", base: "see" },
+];
+function startVerbFixer() {
+  const pool = VERB_SENTENCES.slice();
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  state.verbFixer = { items: pool.slice(0, 10), idx: 0, score: 0 };
+  $("verbFixer").classList.remove("hidden");
+  $("verbFixerStartBtn").textContent = "Play again";
+  renderVerbFixer();
+}
+function renderVerbFixer() {
+  const fx = state.verbFixer;
+  if (!fx) return;
+  const item = fx.items[fx.idx];
+  $("verbFixerRound").textContent = "Sentence " + (fx.idx + 1) + " of " + fx.items.length + " · Score so far: " + fx.score;
+  $("verbFixerSentence").innerHTML = "<b>" + esc(item.s.replace("___", "_____")) + "</b>";
+  const host = $("verbFixerOptions");
+  host.innerHTML = "";
+  item.options.forEach((opt) => {
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = opt;
+    b.addEventListener("click", () => checkVerbFixer(opt, b));
+    host.appendChild(b);
+  });
+  $("verbFixerResult").innerHTML = "";
+  $("verbFixerNextBtn").classList.add("hidden");
+}
+function checkVerbFixer(opt, btn) {
+  const fx = state.verbFixer;
+  if (!fx) return;
+  const item = fx.items[fx.idx];
+  const ok = opt === item.answer;
+  if (ok) fx.score++;
+  Array.from(document.querySelectorAll("#verbFixerOptions .btn")).forEach((b) => {
+    b.disabled = true;
+    if (b.textContent === item.answer) b.classList.add("primary");
+    else if (b === btn) b.style.opacity = "0.5";
+  });
+  $("verbFixerResult").innerHTML = ok
+    ? "<p>✅ Correct! <b>" + esc(item.answer) + "</b> fits — " + esc(verbFixerHint(item.form)) + "</p>"
+    : "<p>❌ Not quite — the right form is <b>" + esc(item.answer) + "</b>. " + esc(verbFixerHint(item.form)) + "</p>";
+  const next = $("verbFixerNextBtn");
+  next.classList.remove("hidden");
+  next.textContent = fx.idx + 1 >= fx.items.length ? "See my mark" : "Next";
+  next.focus();
+}
+function verbFixerHint(form) {
+  if (form === "past") return "Yesterday / last week means simple past.";
+  if (form === "participle") return "Has / have means past participle.";
+  if (form === "third") return "Every day / always means third person singular.";
+  return "Now / at the moment means present participle (-ing).";
+}
+function nextVerbFixer() {
+  const fx = state.verbFixer;
+  if (!fx) return;
+  fx.idx++;
+  if (fx.idx >= fx.items.length) {
+    $("verbFixerRound").textContent = "Finished!";
+    $("verbFixerSentence").innerHTML = "";
+    $("verbFixerOptions").innerHTML = "";
+    $("verbFixerNextBtn").classList.add("hidden");
+    $("verbFixerResult").innerHTML = "<p><b>You scored " + fx.score + " / " + fx.items.length + ".</b> " +
+      (fx.score === fx.items.length ? "Perfect — every sentence fixed! 🎉" : "Have another look at the table above, then play again.") + "</p>";
+    saveSession({ kind: "verb", game: "Sentence Fixer", score: fx.score, total: fx.items.length }).catch(() => {});
+    return;
+  }
+  renderVerbFixer();
+}
+
+/* ---------------- verb tense: beat the clock (v55) ---------------- */
+/* 60 seconds, one form question at a time — the same questions and the
+   same marking as the quiz ('/' variants accepted). A wrong answer just
+   moves on to the next verb. When the clock ends, the session saves
+   {kind: "verb", score: correct, total: attempted}. */
+function startVerbClock() {
+  stopVerbClock(false);
+  state.verbClock = { score: 0, attempted: 0, left: 60, timer: null, current: null };
+  $("verbClock").classList.remove("hidden");
+  $("verbClockStartBtn").textContent = "Start again";
+  $("verbClockTime").textContent = "60s";
+  $("verbClockScore").textContent = "";
+  $("verbClockResult").innerHTML = "";
+  nextVerbClock();
+  $("verbClockInput").focus();
+  state.verbClock.timer = setInterval(() => {
+    const c = state.verbClock;
+    if (!c) return;
+    c.left--;
+    $("verbClockTime").textContent = Math.max(c.left, 0) + "s";
+    if (c.left <= 0) endVerbClock();
+  }, 1000);
+}
+function nextVerbClock() {
+  const c = state.verbClock;
+  if (!c) return;
+  const verb = state.verbs[Math.floor(Math.random() * state.verbs.length)];
+  const form = VERB_FORMS[Math.floor(Math.random() * VERB_FORMS.length)].key;
+  c.current = { verb, form };
+  $("verbClockBase").textContent = verb.base;
+  $("verbClockForm").textContent = verbFormLabel(form);
+  const inp = $("verbClockInput");
+  inp.value = "";
+  inp.disabled = false;
+}
+function checkVerbClock() {
+  const c = state.verbClock;
+  if (!c || c.left <= 0 || !c.current) return;
+  const key = c.current.verb[c.current.form];
+  const inp = $("verbClockInput");
+  const ok = verbAnswerOk(key, inp.value);
+  c.attempted++;
+  if (ok) c.score++;
+  $("verbClockScore").textContent = "✓ " + c.score + " correct · " + c.attempted + " tried";
+  $("verbClockResult").innerHTML = ok
+    ? "<p>✅ <b>" + esc(verbDisplay(key)) + "</b> — right!</p>"
+    : "<p>❌ It was <b>" + esc(verbDisplay(key)) + "</b>.</p>";
+  nextVerbClock();
+  $("verbClockInput").focus();
+}
+function endVerbClock() {
+  const c = state.verbClock;
+  if (!c) return;
+  if (c.timer) { clearInterval(c.timer); c.timer = null; }
+  c.left = 0;
+  $("verbClockTime").textContent = "0s";
+  $("verbClockInput").disabled = true;
+  $("verbClockResult").innerHTML = "<p><b>Time's up! You got " + c.score + " right out of " +
+    c.attempted + " tried.</b> " + (c.attempted === 0 ? "Tap Start again to have a go." : "Play again to beat it!") + "</p>";
+  if (c.attempted > 0) {
+    saveSession({ kind: "verb", game: "Beat the Clock", score: c.score, total: c.attempted }).catch(() => {});
+  }
+}
+function stopVerbClock(save) {
+  const c = state.verbClock;
+  if (!c) return;
+  if (c.timer) { clearInterval(c.timer); c.timer = null; }
+  if (save && c.left > 0 && c.attempted > 0) {
+    saveSession({ kind: "verb", game: "Beat the Clock", score: c.score, total: c.attempted }).catch(() => {});
+  }
+  state.verbClock = null;
+}
+
+/* ---------------- verb tense: family card game (v55) ---------------- */
+/* Printable cards: one card per verb, base form large, all five forms
+   small. The print area is hidden on screen and only the cards print
+   (see the @media print rules in styles.css). */
+function printVerbCards() {
+  const host = $("verbPrintArea");
+  host.innerHTML = "<h1>Irregular Verbs — TalkPupils</h1>" +
+    "<p>Cut along the lines. One person calls a base verb plus a tense, the others race to say the form. First right answer keeps the card — most cards wins!</p>" +
+    "<div class=\"verb-print-grid\">" + state.verbs.map((v) =>
+      "<div class=\"verb-print-card\"><div class=\"verb-print-base\">" + esc(v.base) + "</div>" +
+      "<div class=\"verb-print-forms\">" + esc(v.third) + " · " + esc(v.ing) + "<br>" +
+      esc(v.past) + " · " + esc(v.participle) + "</div></div>").join("") + "</div>";
+  window.print();
 }
 
 /* ---------------- init ---------------- */

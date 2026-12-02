@@ -200,7 +200,7 @@
   <section id="tab-verb" class="tabpage">
     <div class="card">
       <h2>Verb Tense</h2>
-      <p class="muted">Irregular verbs — the 98 verbs from the book (pp. 197–200). Study the table, then try the quiz or the flashcards.</p>
+      <p class="muted">Irregular verbs — the 98 verbs from the book (pp. 197–200). Study the table, then play the games below.</p>
       <div class="row">
         <input id="verbSearch" type="text" placeholder="Search any form — e.g. swam" autocomplete="off" autocapitalize="off" spellcheck="false">
       </div>
@@ -249,6 +249,57 @@
       </div>
       <p class="muted small" id="verbCardPos"></p>
     </div>
+    <div class="card">
+      <h2>Match Pairs</h2>
+      <p class="muted">8 base verbs and their 8 simple past forms, shuffled face-down. Tap two cards — a correct base ↔ past match stays face-up. Study only — no points are saved.</p>
+      <div class="row">
+        <button id="verbMatchStartBtn" class="btn primary">Deal the cards</button>
+      </div>
+      <p id="verbMatchStatus" class="muted"></p>
+      <div id="verbMatchGrid" class="verb-match-grid"></div>
+    </div>
+    <div class="card">
+      <h2>Sentence Fixer</h2>
+      <p class="muted">10 sentences per game. Pick the right form — the time words give it away: <b>yesterday / last week</b> → simple past, <b>has / have</b> → past participle, <b>every day / always</b> → third person singular, <b>now / at the moment</b> → present participle.</p>
+      <div class="row">
+        <button id="verbFixerStartBtn" class="btn primary">Start</button>
+      </div>
+      <div id="verbFixer" class="hidden">
+        <p id="verbFixerRound" class="muted"></p>
+        <p id="verbFixerSentence"></p>
+        <div id="verbFixerOptions" class="row"></div>
+        <div id="verbFixerResult" class="feedback"></div>
+        <div class="row">
+          <button id="verbFixerNextBtn" class="btn hidden">Next</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Beat the Clock ⏱️</h2>
+      <p class="muted">60 seconds, one form at a time — same questions as the quiz. A wrong answer just moves on to the next verb. How many can you get?</p>
+      <div class="row">
+        <button id="verbClockStartBtn" class="btn primary">Start the clock</button>
+        <span id="verbClockTime" class="verb-clock-time"></span>
+        <span id="verbClockScore" class="muted"></span>
+      </div>
+      <div id="verbClock" class="hidden">
+        <p>Base verb: <b id="verbClockBase"></b></p>
+        <p>Give the <b id="verbClockForm"></b>:</p>
+        <div class="row">
+          <input id="verbClockInput" type="text" class="cloze-blank" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="verbClockCheckBtn" class="btn primary">Check</button>
+        </div>
+        <div id="verbClockResult" class="feedback"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Family Card Game 🃏</h2>
+      <p class="muted">Print the cards once, cut them out, and play together. <b>How to play:</b> one person calls out a base verb plus a tense (for example "swim — simple past"), and everyone races to say the form. The first right answer keeps the card. Most cards wins!</p>
+      <div class="row">
+        <button id="verbPrintBtn" class="btn primary">Print the cards</button>
+      </div>
+    </div>
+    <div id="verbPrintArea"></div>
   </section>
 
   <!-- ============ TYPE ============ -->

@@ -61,6 +61,8 @@ body {
 .tabs button[data-tab="progress"].active { background: #ec4899; border-color: #ec4899; color: #fff; }
 .tabs button[data-tab="settings"] { background: #e8edf4; border-color: #cbd5e1; color: #475569; }
 .tabs button[data-tab="cloze"].active { background: #14b8a6; border-color: #14b8a6; color: #fff; }
+.tabs button[data-tab="verb"] { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; }
+.tabs button[data-tab="verb"].active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
 .tabs button[data-tab="settings"].active { background: #64748b; border-color: #64748b; color: #fff; }
 /* Each tab's page carries a matching coloured top edge on its cards. */
 #tab-read .card { border-top: 4px solid #0ea5e9; }
@@ -69,6 +71,7 @@ body {
 #tab-oral .card { border-top: 4px solid #a855f7; }
 #tab-progress .card { border-top: 4px solid #ec4899; }
 #tab-cloze .card { border-top: 4px solid #14b8a6; }
+#tab-verb .card { border-top: 4px solid #4f46e5; }
 #tab-settings .card { border-top: 4px solid #64748b; }
 main { padding: 12px; max-width: 980px; margin: 0 auto; }
 .tabpage { display: none; }
@@ -400,3 +403,37 @@ input.cloze-blank { width: 140px; }
 .cloze-blank.right { border-color: #22c55e; background: #f0fdf4; }
 .cloze-blank.wrong { border-color: #ef4444; background: #fef2f2; }
 .cloze-fix { color: #16a34a; font-weight: 700; }
+
+/* Verb Tense (v55) — the study table scrolls sideways on a phone
+   instead of breaking the page, and the flashcard is one big tap target. */
+.verb-table-wrap { overflow-x: auto; margin: 8px 0; }
+.verb-table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+.verb-table th, .verb-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+.verb-table th { background: #e0e7ff; color: #3730a3; }
+.verb-table tr:nth-child(even) td { background: #f8fafc; }
+.verb-card { border: 2px solid #4f46e5; border-radius: 12px; background: #eef2ff; min-height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; cursor: pointer; font-size: 22px; margin: 8px 0; }
+.verb-card .verb-forms { font-size: 17px; line-height: 1.8; }
+#verbSearch { font-size: 16px; padding: 6px 8px; border: 2px solid #94a3b8; border-radius: 6px; background: #fff; min-width: 220px; }
+
+/* Match Pairs (v55) — 4 columns of face-down cards; a matched pair stays green. */
+.verb-match-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.verb-match-card { border: 2px solid #4f46e5; border-radius: 8px; background: #e0e7ff; color: #3730a3; font-size: 16px; font-weight: 700; min-height: 52px; cursor: pointer; padding: 6px 4px; }
+.verb-match-card.flipped { background: #fff; color: #1e293b; }
+.verb-match-card.matched { background: #dcfce7; border-color: #22c55e; color: #166534; cursor: default; }
+
+/* Beat the Clock (v55) */
+.verb-clock-time { font-size: 22px; font-weight: 700; color: #4f46e5; }
+
+/* Printable family cards (v55) — hidden on screen, only the cards print. */
+#verbPrintArea { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  #verbPrintArea, #verbPrintArea * { visibility: visible; }
+  #verbPrintArea { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+  #verbPrintArea h1 { font-size: 18px; }
+  #verbPrintArea p { font-size: 12px; }
+  .verb-print-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .verb-print-card { border: 1px solid #000; border-radius: 6px; padding: 8px; break-inside: avoid; }
+  .verb-print-base { font-size: 18px; font-weight: 700; }
+  .verb-print-forms { font-size: 11px; line-height: 1.5; }
+}
