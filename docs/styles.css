@@ -176,7 +176,7 @@ input[type=password] { min-width: 280px; }
   border: 1px solid #dfe5ee;
   border-radius: 8px;
   overflow: hidden;
-  background: linear-gradient(#fff7ed, #fff);
+  background: linear-gradient(#dff1ff, #fff7ed);
   margin: 10px 0;
 }
 .rain-word {
@@ -189,6 +189,35 @@ input[type=password] { min-width: 280px; }
   border-radius: 6px;
   padding: 3px 9px;
   white-space: nowrap;
+  z-index: 1;
+}
+/* v62: pilot jet at the bottom of the board shoots typed words down. */
+.rain-jet {
+  position: absolute;
+  bottom: 2px;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  transition: left 0.22s ease;
+  pointer-events: none;
+  z-index: 3;
+}
+.rain-bullet {
+  position: absolute;
+  width: 4px;
+  height: 13px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: linear-gradient(#f59e0b, #dc2626);
+  pointer-events: none;
+  z-index: 2;
+}
+.rain-word.hit {
+  background: #ffe08a;
+  border-color: #f59e0b;
+  transform: scale(1.3) rotate(-4deg);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease, background 0.1s ease;
 }
 .clue {
   font-size: 18px;

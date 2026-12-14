@@ -1,4 +1,4 @@
-# TalkPupils — website v61
+# TalkPupils — website v62
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v62: Word Rain pilot jet (WILLIAM: "Use pilot with jet to shot the dropping words… Intention is to make some fun for boys"). A jet with a pilot sits at the bottom of the board (sky-blue background). While typing, the jet slides under the falling word that matches the typed letters (aiming); type the word correctly and press Enter and the jet fires three bullets up at it — the word flashes, bursts and is shot down (+10, same scoring; status and results now say "shot down"). A short quiet pew sound plays per shot. Hit words stop falling and cannot be typed or counted missed twice. Speeds, levels, music and saving unchanged.
 
 v61: examiner voice options in Oral Partner (WILLIAM: "provide options to change voice"). A dropdown lists this device's English speech voices (en-SG first, then en-GB/AU/US, then other English) plus "Auto (recommended)" — the previous automatic pick. Choosing a voice speaks a sample line; "▶ Hear it" replays it. The pick is saved by name in localStorage (voices differ per device, so it is remembered on that device only); if the picked voice is not on the device, Auto applies. The chosen voice is used wherever the app speaks — examiner, model reading, Listen & Spell. No other tab touched.
 

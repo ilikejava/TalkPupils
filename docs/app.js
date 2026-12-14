@@ -2017,6 +2017,7 @@ function startRain() {
   $("rainArea").classList.remove("hidden");
   $("rainResult").classList.add("hidden");
   $("rainBoard").innerHTML = "";
+  addRainJet();
   $("rainInput").value = "";
   $("rainScore").textContent = "Score: 0";
   $("rainStatus").textContent = "";
@@ -2043,7 +2044,7 @@ function startRain() {
     if (spawnRainWord(rain.words[spawnIdx])) spawnIdx++;
   }, rain.spawnMs);
   rain.dropTimer = setInterval(() => {
-    document.querySelectorAll(".rain-word").forEach((el) => {
+    document.querySelectorAll(".rain-word:not(.hit)").forEach((el) => {
       const top = parseFloat(el.dataset.top || 0) + rain.fallStep;
       el.dataset.top = top;
       el.style.top = top + "px";
@@ -2087,16 +2088,84 @@ function rainSubmit() {
   const val = normWord($("rainInput").value.trim());
   $("rainInput").value = "";
   if (!val) return;
-  const el = document.querySelector('.rain-word[data-word="' + CSS.escape(val) + '"]');
+  const el = document.querySelector('.rain-word:not(.hit)[data-word="' + CSS.escape(val) + '"]');
   if (el) {
-    el.remove();
+    shootRainWord(el);
     rain.caught++;
     rain.score += 10;
     $("rainScore").textContent = "Score: " + rain.score;
-    $("rainStatus").textContent = "Caught “" + val + "”! +10";
+    $("rainStatus").textContent = "Shot down “" + val + "”! +10";
   } else {
     $("rainStatus").textContent = "No match — type a word you can see falling.";
   }
+}
+/* --- v62: pilot jet shoots the dropping words (fun for the boys) ---
+   Type a word correctly and the jet slides under it and fires;
+   while typing, the jet aims at the word being typed. */
+function addRainJet() {
+  const board = $("rainBoard");
+  const jet = document.createElement("div");
+  jet.className = "rain-jet";
+  jet.id = "rainJet";
+  jet.innerHTML = '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">' +
+    '<path d="M24 2 L28 16 L46 30 L46 36 L29 32 L29 40 L34 45 L34 47 L24 45 L14 47 L14 45 L19 40 L19 32 L2 36 L2 30 L20 16 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5" stroke-linejoin="round"/>' +
+    '<circle cx="24" cy="17" r="4" fill="#fbbf24" stroke="#92400e" stroke-width="1"/>' +
+    '<circle cx="24" cy="17" r="1.8" fill="#fde68a"/></svg>';
+  jet.style.left = Math.floor((board.clientWidth || 600) / 2) + "px";
+  board.appendChild(jet);
+}
+function moveRainJet(x) {
+  const jet = $("rainJet");
+  if (jet) jet.style.left = Math.round(x) + "px";
+}
+function aimRainJet() {
+  if (!rain.active) return;
+  const typed = normWord($("rainInput").value.trim());
+  if (!typed) return;
+  const el = Array.from(document.querySelectorAll(".rain-word:not(.hit)"))
+    .find((o) => o.dataset.word.startsWith(typed));
+  if (el) moveRainJet(el.offsetLeft + el.offsetWidth / 2);
+}
+let rainPewCtx = null;
+function rainPew() {
+  try {
+    rainPewCtx = rainPewCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = rainPewCtx.currentTime;
+    const osc = rainPewCtx.createOscillator();
+    const gain = rainPewCtx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(220, t + 0.12);
+    gain.gain.setValueAtTime(0.04, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    osc.connect(gain).connect(rainPewCtx.destination);
+    osc.start(t); osc.stop(t + 0.13);
+  } catch (e) {}
+}
+function shootRainWord(el) {
+  const board = $("rainBoard");
+  const x = el.offsetLeft + el.offsetWidth / 2;
+  const targetY = el.offsetTop + el.offsetHeight / 2;
+  const muzzleY = (board.clientHeight || 320) - 46;
+  moveRainJet(x);
+  el.classList.add("hit");
+  rainPew();
+  for (let i = 0; i < 3; i++) {
+    setTimeout(() => {
+      if (!board.isConnected) return;
+      const b = document.createElement("div");
+      b.className = "rain-bullet";
+      b.style.left = Math.round(x) + "px";
+      b.style.top = muzzleY + "px";
+      board.appendChild(b);
+      const dist = Math.max(muzzleY - targetY, 10);
+      const anim = b.animate(
+        [{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(" + (-dist) + "px)", opacity: 1 }],
+        { duration: 200, easing: "ease-in" });
+      anim.onfinish = () => b.remove();
+    }, 90 + i * 70);
+  }
+  setTimeout(() => el.remove(), 420);
 }
 async function endRain() {
   if (!rain.active) return;
@@ -2109,7 +2178,7 @@ async function endRain() {
   el.innerHTML = "<h3>Word Rain finished!</h3>" +
     '<div class="score-grid">' +
     '<div class="score-box"><div class="num">' + rain.score + '</div><div class="lbl">points</div></div>' +
-    '<div class="score-box"><div class="num">' + rain.caught + '</div><div class="lbl">words caught</div></div>' +
+    '<div class="score-box"><div class="num">' + rain.caught + '</div><div class="lbl">words shot down</div></div>' +
     '<div class="score-box"><div class="num">' + rain.missed + '</div><div class="lbl">words missed</div></div>' +
     '<div class="score-box"><div class="num">' + Math.round(accuracy) + '%</div><div class="lbl">accuracy</div></div>' +
     '<div class="score-box"><div class="num">' + Math.round(wpm) + '</div><div class="lbl">words per minute</div></div></div>' +
@@ -2131,7 +2200,7 @@ function stopRainRound() {
   clearInterval(rain.dropTimer);
   clearInterval(rain.spawnTimer);
   rain.timer = rain.dropTimer = rain.spawnTimer = null;
-  document.querySelectorAll(".rain-word").forEach((el) => el.remove());
+  document.querySelectorAll(".rain-word, .rain-bullet, .rain-jet").forEach((el) => el.remove());
   $("rainArea").classList.add("hidden");
   $("rainStartBtn").disabled = false;
   $("rainStartBtn").textContent = "Start Word Rain (60 seconds)";
@@ -2263,6 +2332,7 @@ function initType() {
   $("rainInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") rainSubmit();
   });
+  $("rainInput").addEventListener("input", aimRainJet);
   $("rainLevelSelect").value = String(rainLevel());
   $("rainLevelSelect").addEventListener("change", () => {
     try { localStorage.setItem("talktupils_rain_level", $("rainLevelSelect").value); } catch (e) {}
