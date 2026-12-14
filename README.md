@@ -1,4 +1,4 @@
-# TalkPupils — website v59
+# TalkPupils — website v60
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v60: Word Rain speed levels 3–6 a bit faster (WILLIAM: "typing a bit faster for level 3 above"). Fall/spawn: L3 1.2/4000 → 1.5/3500, L4 2.0/2500 → 2.3/2200, L5 2.5/2000 → 2.8/1800, L6 3.0/1500 → 3.4/1300; max words on screen unchanged; levels 1–2 unchanged (gentle for new keyboard typists). Default level by pupil level unchanged (P3→1, P4→2, P5/P6/Sec 1→3, Sec 2→4; saved pick wins). No other game or tab touched.
 
 v59: the Typing games move into the Games tab too (WILLIAM's call — after v58 moved the word and verb games, typing follows, so every game lives in one place). The Games switcher gains a third content, Typing (Verbs stays the default); under it, Sentence Race, Word Rain and Listen & Spell, moved out of the Typing Quest tab unchanged — same functions, same element IDs, same session saving (kind "typing", same points rule), so saved scores and Progress history are unaffected. The Typing Quest tab is gone from the sidebar; the tab order is now Read Aloud, Cloze, Maths, Verb Tense, Games, Words, Oral Partner, Progress, Settings. Switching content stops a running typing game first (a Word Rain round is abandoned mid-round and not saved; Listen & Spell speech is stopped), the same as the v58 rule for the clocks and versus; leaving the Games tab does the same. The v40 Word Rain double-start fix and the v37/v38 music behaviour (speed levels 1–6, six tunes + No music, MP3 files if present) are unchanged. No other tab touched. Harness (~/workspace/work/test-v59.mjs).
 

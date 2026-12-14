@@ -1912,17 +1912,19 @@ function stopRainMusic() {
 
 /* --- Word Rain --- */
 /* Word Rain speed levels 1–6, slowest to fastest. fall = px dropped every
-   100ms (a word falls the 320px board in ~40s at Level 1, ~10s at Level 6);
+   100ms (a word falls the 320px board in ~40s at Level 1, ~9s at Level 6);
    spawn = ms between new words; max = most words on screen at once.
-   Levels 1–3 are gentle on purpose — a child new to the keyboard
-   needs time to find the keys and type the word before it lands. */
+   Levels 1–2 are gentle on purpose — a child new to the keyboard
+   needs time to find the keys and type the word before it lands.
+   Levels 3–6 sped up a bit in v60 (WILLIAM: "typing a bit faster
+   for level 3 above"). */
 const RAIN_LEVELS = [
   { fall: 0.8, spawn: 6000, max: 4 },
   { fall: 1.0, spawn: 5000, max: 4 },
-  { fall: 1.2, spawn: 4000, max: 5 },
-  { fall: 2.0, spawn: 2500, max: 6 },
-  { fall: 2.5, spawn: 2000, max: 6 },
-  { fall: 3.0, spawn: 1500, max: 7 },
+  { fall: 1.5, spawn: 3500, max: 5 },
+  { fall: 2.3, spawn: 2200, max: 6 },
+  { fall: 2.8, spawn: 1800, max: 6 },
+  { fall: 3.4, spawn: 1300, max: 7 },
 ];
 function rainLevel() {
   let saved = 0;
