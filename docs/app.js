@@ -510,14 +510,68 @@ const state = {
 };
 
 /* ---------------- speech ---------------- */
+/* Examiner voice (v61): the pupil can pick a voice in Oral Partner.
+   The pick is saved by name in localStorage — voices differ per
+   device, so it is remembered on this device only. No pick (or the
+   picked voice is not on this device) falls back to the automatic
+   preference below. The same voice is used wherever the app speaks
+   (examiner, model reading, Listen & Spell). */
+const VOICE_KEY = "talktupils_voice";
+function savedVoiceName() {
+  try { return localStorage.getItem(VOICE_KEY) || ""; } catch (e) { return ""; }
+}
 function pickVoice() {
   const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const saved = savedVoiceName();
+  if (saved) {
+    const v = voices.find((x) => x.name === saved);
+    if (v) return v;
+  }
   const pref = ["en-SG", "en-GB", "en-AU", "en-US"];
   for (const p of pref) {
     const v = voices.find((x) => (x.lang || "").toLowerCase().startsWith(p.toLowerCase()));
     if (v) return v;
   }
   return voices.find((x) => (x.lang || "").toLowerCase().startsWith("en")) || voices[0] || null;
+}
+function populateVoiceSelect() {
+  const sel = $("oralVoiceSelect");
+  if (!sel) return;
+  const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const rank = (v) => {
+    const lang = (v.lang || "").toLowerCase();
+    const pref = ["en-sg", "en-gb", "en-au", "en-us"];
+    for (let i = 0; i < pref.length; i++) if (lang.startsWith(pref[i])) return i;
+    return lang.startsWith("en") ? 4 : 5;
+  };
+  const english = voices.filter((v) => (v.lang || "").toLowerCase().startsWith("en"))
+    .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const saved = savedVoiceName();
+  sel.innerHTML = "";
+  const auto = document.createElement("option");
+  auto.value = "";
+  auto.textContent = "Auto (recommended)";
+  sel.appendChild(auto);
+  for (const v of english) {
+    const o = document.createElement("option");
+    o.value = v.name;
+    o.textContent = v.name + " (" + v.lang + ")";
+    sel.appendChild(o);
+  }
+  sel.value = english.some((v) => v.name === saved) ? saved : "";
+}
+function initVoicePicker() {
+  if (!("speechSynthesis" in window)) return;
+  populateVoiceSelect();
+  // Chrome loads the voice list asynchronously.
+  speechSynthesis.addEventListener("voiceschanged", populateVoiceSelect);
+  const sample = "Hello. I am your examiner. Look at the picture, and tell me what you see.";
+  $("oralVoiceSelect").addEventListener("change", () => {
+    try { localStorage.setItem(VOICE_KEY, $("oralVoiceSelect").value); } catch (e) {}
+    stopSpeaking();
+    speakText(sample);
+  });
+  $("oralVoiceTestBtn").addEventListener("click", () => { stopSpeaking(); speakText(sample); });
 }
 function speakText(text, opts) {
   return new Promise((resolve) => {
@@ -1085,6 +1139,7 @@ function initRead() {
     else if (state.readMode === "timed") finishTimedRead();
   });
   if ("speechSynthesis" in window) speechSynthesis.getVoices();
+  initVoicePicker();
   initGrammar();
 }
 function stepPassage(d) {

@@ -1,4 +1,4 @@
-# TalkPupils — website v60
+# TalkPupils — website v61
 
 Free PSLE Oral, typing and vocabulary practice for Singapore pupils.
 This is the website version: a static frontend on **GitHub Pages** with
@@ -31,6 +31,8 @@ mark comes with “What to work on next”, and the Progress tab has a
 “Get AI ideas” button that proposes a practice plan. The Edge
 Function gains a `plan` action — redeploy `supabase/functions/ai-mark/index.ts`
 in the Supabase dashboard for the history-aware AI to work.
+
+v61: examiner voice options in Oral Partner (WILLIAM: "provide options to change voice"). A dropdown lists this device's English speech voices (en-SG first, then en-GB/AU/US, then other English) plus "Auto (recommended)" — the previous automatic pick. Choosing a voice speaks a sample line; "▶ Hear it" replays it. The pick is saved by name in localStorage (voices differ per device, so it is remembered on that device only); if the picked voice is not on the device, Auto applies. The chosen voice is used wherever the app speaks — examiner, model reading, Listen & Spell. No other tab touched.
 
 v60: Word Rain speed levels 3–6 a bit faster (WILLIAM: "typing a bit faster for level 3 above"). Fall/spawn: L3 1.2/4000 → 1.5/3500, L4 2.0/2500 → 2.3/2200, L5 2.5/2000 → 2.8/1800, L6 3.0/1500 → 3.4/1300; max words on screen unchanged; levels 1–2 unchanged (gentle for new keyboard typists). Default level by pupil level unchanged (P3→1, P4→2, P5/P6/Sec 1→3, Sec 2→4; saved pick wins). No other game or tab touched.
 
